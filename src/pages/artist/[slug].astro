@@ -1,0 +1,255 @@
+---
+import Layout from '../../layouts/layout.astro'
+
+export function getStaticPaths() {
+  return [
+    { params: { slug: "yikes" } },
+    { params: { slug: "artist-2" } },
+    { params: { slug: "artist-3" } },
+  ];
+}
+
+const { slug } = Astro.params;
+
+// Placeholder-data tills WordPress är kopplat
+const artist = {
+  name: "YIKES",
+  realName: "Zacharias Zachrisson",
+  biography: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent",
+  discography: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent",
+  webpage: "#",
+  wiki: "#",
+  buyDigital: "#",
+  merch: "#",
+  instagram: "#",
+  bandcamp: "#",
+  spotify: "#",
+  images: [
+    "/images/artists/nitefish.png",
+    "/images/releases/yikes.png",
+    "/images/home/events.png",
+  ],
+};
+---
+
+<Layout title={`${artist.name} — Artist`}>
+  <main class="main">
+
+    <div class="artist-layout">
+
+      <!-- Vänster: info -->
+      <div class="artist-info">
+
+        <div class="name-block">
+          <h1 class="artist-name">{artist.name}</h1>
+        </div>
+
+        <p class="real-name">{artist.realName}</p>
+
+        <div class="section">
+          <span class="section-label">Biography:</span>
+          <p class="section-text">{artist.biography}</p>
+        </div>
+
+        <div class="section">
+          <span class="section-label">Discography/Releases:</span>
+          <p class="section-text">{artist.discography}</p>
+        </div>
+
+        <div class="bottom-row">
+          <div class="artist-links">
+            {artist.webpage && <a href={artist.webpage} class="artist-link">Artist's webpage</a>}
+            {artist.wiki && <a href={artist.wiki} class="artist-link">Wiki</a>}
+            {artist.buyDigital && <a href={artist.buyDigital} class="artist-link">Buy Digital</a>}
+            {artist.merch && <a href={artist.merch} class="artist-link">Merch</a>}
+          </div>
+          <div class="social-icons">
+            {artist.instagram && <a href={artist.instagram}><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
+            {artist.bandcamp && <a href={artist.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
+            {artist.spotify && <a href={artist.spotify}><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Höger: bildspel -->
+      <div class="artist-slideshow" data-slideshow>
+        <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+        {artist.images.map((src, i) => (
+          <img
+            src={src}
+            alt={artist.name}
+            class="slide-image"
+            data-index={i}
+            style={i === 0 ? "" : "display:none"}
+          />
+        ))}
+        <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+      </div>
+
+    </div>
+
+  </main>
+</Layout>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
+  if (wrap) {
+    const images = wrap.querySelectorAll<HTMLImageElement>('img.slide-image');
+    if (images.length > 1) {
+      let current = 0;
+
+      const show = (index: number) => {
+        images.forEach((img, i) => {
+          img.style.display = i === index ? 'block' : 'none';
+        });
+      };
+
+      wrap.querySelector('.nav-prev')?.addEventListener('click', () => {
+        current = (current - 1 + images.length) % images.length;
+        show(current);
+      });
+
+      wrap.querySelector('.nav-next')?.addEventListener('click', () => {
+        current = (current + 1) % images.length;
+        show(current);
+      });
+    }
+  }
+</script>
+
+<style>
+  .main {
+    padding: 40px 40px 80px;
+  }
+
+  .artist-layout {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 60px;
+    align-items: stretch;
+  }
+
+  /* Vänster */
+  .artist-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .name-block {
+    background-color: #727373;
+    display: inline-block;
+    padding: 12px 18px;
+    margin-bottom: 20px;
+  }
+
+  .artist-name {
+    font-family: "Space Mono", monospace;
+    font-size: 64px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  .real-name {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: #ffffff;
+    margin: 0 0 24px;
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+
+  .section-label {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #ed1c24;
+  }
+
+  .section-text {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    font-weight: 400;
+    color: #ffffff;
+    line-height: 1.75;
+    margin: 0;
+  }
+
+  /* Nedre rad: länkar + ikoner */
+  .bottom-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    margin-top: auto;
+  }
+
+  .artist-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .artist-link {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #ed1c24;
+    text-decoration: underline;
+    line-height: 1.9;
+  }
+
+  .social-icons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding-top: 6px;
+  }
+
+  .icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Höger: bildspel */
+  .artist-slideshow {
+    position: relative;
+    width: 500px;
+    aspect-ratio: 3 / 4;
+    margin-left: auto;
+  }
+
+  .slide-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #ed1c24;
+    font-family: "Space Mono", monospace;
+    font-size: 32px;
+    cursor: pointer;
+    padding: 8px;
+    z-index: 1;
+    line-height: 1;
+  }
+
+  .nav-prev { left: 20px; }
+  .nav-next { right: 20px; }
+</style>

@@ -1,0 +1,53 @@
+---
+const text = "Spice99 Götgatan 99 21:00-03:00 /\u00A0\u00A0\u00A0";
+const repeat = 8;
+---
+
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    <div class="ticker-set" aria-hidden="false">
+      {Array.from({ length: repeat }).map(() => (
+        <span class="ticker-item">{text}</span>
+      ))}
+    </div>
+    <div class="ticker-set" aria-hidden="true">
+      {Array.from({ length: repeat }).map(() => (
+        <span class="ticker-item">{text}</span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .ticker-wrap {
+    background-color: #ed1c24;
+    overflow: hidden;
+    padding: 20px 0;
+  }
+
+  .ticker-track {
+    display: flex;
+    white-space: nowrap;
+    will-change: transform;
+    animation: ticker 100s linear infinite;
+  }
+
+  .ticker-set {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .ticker-item {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 400;
+    color: #000000;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+  }
+
+  @keyframes ticker {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>

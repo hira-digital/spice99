@@ -1,0 +1,218 @@
+---
+import Layout from '../../layouts/layout.astro'
+
+// Placeholder-data tills WordPress är kopplat
+const eventsByDate = [
+  {
+    date: "01/04/26",
+    events: [
+      {
+        id: "nitefish-release",
+        time: "22:00",
+        name: "NITEFISH RELEASE PARTY",
+        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
+        image: "/images/artists/nitefish.png",
+        link: "#",
+        instagram: "#",
+        bandcamp: "#",
+        spotify: "#",
+      },
+      {
+        id: "kollektivet-x",
+        time: "00:00",
+        name: "KOLLEKTIVET X",
+        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
+        image: null,
+        link: null,
+        instagram: "#",
+        bandcamp: "#",
+        spotify: "#",
+      },
+    ],
+  },
+  {
+    date: "30/03/26",
+    events: [
+      {
+        id: "event-x-1",
+        time: "00:00",
+        name: "EVENT X",
+        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
+        image: null,
+        link: null,
+        instagram: null,
+        bandcamp: null,
+        spotify: null,
+      },
+      {
+        id: "event-x-2",
+        time: "01:30",
+        name: "EVENT X",
+        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
+        image: null,
+        link: null,
+        instagram: null,
+        bandcamp: null,
+        spotify: null,
+      },
+    ],
+  },
+];
+---
+
+<Layout title="Events">
+  <main class="main">
+
+    {eventsByDate.map((group) => (
+      <section class="date-group">
+
+        <div class="date-header">
+          <span>{group.date}</span>
+        </div>
+
+        <ul class="event-list">
+          {group.events.map((event) => (
+            <li class="event-row">
+              <span class="event-time">{event.time}</span>
+
+              <div class="event-content">
+                <h2 class="event-name">{event.name}</h2>
+                <p class="event-description">{event.description}</p>
+                <div class="event-icons">
+                  {event.link && <a href={event.link} class="event-link">Link</a>}
+                  {event.instagram && <a href={event.instagram}><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
+                  {event.bandcamp && <a href={event.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
+                  {event.spotify && <a href={event.spotify}><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
+                </div>
+              </div>
+
+              <div class="event-image">
+                {event.image
+                  ? <img src={event.image} alt={event.name} />
+                  : <div class="image-placeholder"></div>
+                }
+              </div>
+            </li>
+          ))}
+        </ul>
+
+      </section>
+    ))}
+
+  </main>
+</Layout>
+
+<style>
+  .main {
+    padding: 40px 40px 120px;
+  }
+
+  /* Datumsektion */
+  .date-group {
+    margin-bottom: 0;
+  }
+
+  .date-header {
+    background-color: #ed1c24;
+    text-align: center;
+    padding: 10px 0;
+    margin-bottom: 0;
+  }
+
+  .date-header span {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+  }
+
+  /* Eventlista */
+  .event-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .event-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 300px;
+    align-items: stretch;
+    background-color: #c7c7c6;
+    margin-bottom: 3px;
+  }
+
+  /* Tid */
+  .event-time {
+    font-family: "Space Mono", monospace;
+    font-size: 20px;
+    font-weight: 400;
+    color: #000000;
+    padding: 20px 0 20px 20px;
+  }
+
+  /* Innehåll */
+  .event-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 24px 20px 0;
+  }
+
+  .event-name {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #000000;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  .event-description {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 400;
+    color: #000000;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .event-icons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 12px;
+  }
+
+  .event-link {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #ed1c24;
+    text-decoration: underline;
+  }
+
+  .icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Bild — fyller hela radhöjden */
+  .event-image {
+    align-self: stretch;
+  }
+
+  .event-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .image-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #727373;
+  }
+</style>

@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Dirty Bleed Display";
+  src: url("/fonts/DirtyBleedDisplay.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+body {
+  overflow-x: clip;
+}
+
+.page-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.content-wrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+@theme {
+  --font-space-mono: "Space Mono", monospace;
+  --font-dirty-bleed: "Dirty Bleed Display", serif;
+}

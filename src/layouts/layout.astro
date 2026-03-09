@@ -1,0 +1,32 @@
+---
+import '../styles/global.css'
+import Ticker from '../components/Ticker.astro'
+import LogoBand from '../components/LogoBand.astro'
+import Nav from '../components/Nav.astro'
+import Footer from '../components/Footer.astro'
+
+const { title } = Astro.props
+---
+
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+    <title>{title} — Spice Recordings</title>
+  </head>
+  <body class="bg-black text-white">
+    <Ticker />
+    <LogoBand />
+    <Nav />
+    <div class="page-wrap">
+      <div class="content-wrapper">
+        <slot />
+      </div>
+      <Footer />
+    </div>
+  </body>
+</html>

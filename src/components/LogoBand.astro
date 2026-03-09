@@ -1,0 +1,51 @@
+---
+const repeat = 8;
+---
+
+<div class="logo-band">
+  <div class="logo-track">
+    <div class="logo-set" aria-hidden="false">
+      {Array.from({ length: repeat }).map(() => (
+        <img src="/images/logos/spice-wordmark.svg" alt="Spice-99" class="logo-item" />
+      ))}
+    </div>
+    <div class="logo-set" aria-hidden="true">
+      {Array.from({ length: repeat }).map(() => (
+        <img src="/images/logos/spice-wordmark.svg" alt="" class="logo-item" />
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .logo-band {
+    background-color: #000000;
+    overflow: hidden;
+    padding: 3px 0;
+  }
+
+  .logo-track {
+    display: flex;
+    will-change: transform;
+    animation: logoscroll 80s linear infinite;
+  }
+
+  .logo-set {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .logo-item {
+    height: 100px;
+    width: auto;
+    object-fit: contain;
+    flex-shrink: 0;
+    padding: 0 16px;
+  }
+
+  @keyframes logoscroll {
+    0%   { transform: translateX(-50%); }
+    100% { transform: translateX(0); }
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+const path = Astro.url.pathname;
+
+const links = [
+  { label: "START",  href: "/" },
+  { label: "LABEL",  href: "/label" },
+  { label: "EVENTS", href: "/events" },
+  { label: "SHOP",   href: "/shop" },
+  { label: "ARTIST", href: "/artist" },
+];
+---
+
+<nav>
+  <ul>
+    {links.map(({ label, href }) => {
+      const active = path === href || (href !== "/" && path.startsWith(href));
+      return (
+        <li>
+          <a href={href} class={active ? "active" : ""}>{label}</a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>
+
+<style>
+  nav {
+    padding: 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  ul {
+    display: inline-flex;
+    gap: 48px;
+    list-style: none;
+    margin: 0;
+    padding: 6px 20px 2px;
+    border-bottom: 1px solid #ed1c24;
+  }
+
+  a {
+    font-family: "Space Mono", monospace;
+    font-weight: 400;
+    font-size: 32px;
+    color: #ed1c24;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    display: block;
+    line-height: 32px;
+  }
+
+  a.active {
+    color: #ffffff;
+  }
+
+  a:hover:not(.active) {
+    color: #ffffff;
+  }
+</style>

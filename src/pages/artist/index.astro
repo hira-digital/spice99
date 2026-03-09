@@ -1,0 +1,164 @@
+---
+import Layout from '../../layouts/layout.astro'
+
+const artists = [
+  {
+    id: "yikes",
+    name: "YIKES",
+    image: "/images/artists/nitefish.png",
+    bandcamp: "#",
+    spotify: "#",
+    instagram: "#",
+  },
+  {
+    id: "artist-2",
+    name: "ARTIST XXXXXX",
+    image: null,
+    bandcamp: "#",
+    spotify: "#",
+    instagram: "#",
+  },
+  {
+    id: "artist-3",
+    name: "ARTIST",
+    image: null,
+    bandcamp: "#",
+    spotify: "#",
+    instagram: "#",
+  },
+];
+---
+
+<Layout title="Artist">
+  <main class="main">
+    <ul class="artist-grid">
+      {artists.map((artist) => (
+        <li class="artist-card">
+          <a href={`/artist/${artist.id}`} class="artist-photo-wrap">
+            {artist.image
+              ? <img src={artist.image} alt={artist.name} class="artist-photo" />
+              : <div class="photo-placeholder"></div>
+            }
+            <div class="artist-name-overlay">
+              <span class="artist-name">{artist.name}</span>
+            </div>
+          </a>
+          <div class="artist-buttons">
+            {artist.bandcamp && <a href={artist.bandcamp} class="btn">Bandcamp</a>}
+            {artist.spotify && <a href={artist.spotify} class="btn">Spotify</a>}
+            {artist.instagram && <a href={artist.instagram} class="btn">Socials</a>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>
+
+<style>
+  .main {
+    padding: 40px 40px 120px;
+  }
+
+  .artist-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  .artist-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Fotowrap */
+  .artist-photo-wrap {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .artist-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    display: block;
+  }
+
+  /* Platshållare med X */
+  .photo-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #c7c7c6;
+    position: relative;
+  }
+
+  .photo-placeholder::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        to bottom right,
+        transparent calc(50% - 0.75px),
+        #000 calc(50% - 0.75px),
+        #000 calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      ),
+      linear-gradient(
+        to bottom left,
+        transparent calc(50% - 0.75px),
+        #000 calc(50% - 0.75px),
+        #000 calc(50% + 0.75px),
+        transparent calc(50% + 0.75px)
+      );
+  }
+
+  /* Namnoverlay */
+  .artist-name-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(90, 90, 90, 0.80);
+    padding: 18px 16px 22px;
+  }
+
+  .artist-name {
+    font-family: "Space Mono", monospace;
+    font-size: 44px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+
+  /* Knappar */
+  .artist-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    font-weight: 400;
+    color: #ed1c24;
+    background-color: #2d2d2d;
+    padding: 6px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: opacity 0.15s;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    opacity: 0.75;
+  }
+</style>

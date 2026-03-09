@@ -1,0 +1,431 @@
+---
+import Layout from '../../layouts/layout.astro'
+
+const releases = [
+  {
+    id: "yikes",
+    artist: "YIKES",
+    catalog: "SPICE100",
+    images: [
+      "/images/releases/yikes.png",
+      "/images/home/releases.png",
+      "/images/artists/nitefish.png",
+    ],
+    title: "",
+    format: "",
+    date: "",
+    pressRelease: "#",
+    artistBiography: "#",
+    artwork: "",
+    producer: "",
+    photo: "",
+    mixing: "",
+    studio: "",
+    mastering: "",
+    pressPack: "#",
+    stream: "#",
+    buyDigital: "#",
+    shop: "#",
+    instagram: "#",
+    bandcamp: "#",
+    spotify: "#",
+    tracklist: ["SPÅR 1", "SPÅR 2", "SPÅR 3 etc"],
+    upcoming: false,
+  },
+  { id: "artist-2", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
+  { id: "artist-3", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
+  { id: "artist-4", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
+  { id: "artist-5", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
+];
+
+const upcoming = [
+  { id: "upcoming-1", artist: "ARTIST", catalog: "SPICE100", image: null },
+  { id: "upcoming-2", artist: "ARTIST", catalog: "SPICE100", image: null },
+  { id: "upcoming-3", artist: "ARTIST", catalog: "SPICE100", image: null },
+  { id: "upcoming-4", artist: "ARTIST", catalog: "SPICE100", image: null },
+];
+---
+
+<Layout title="Label">
+  <main class="main">
+
+    <span class="year">2026</span>
+
+    <ul class="release-list">
+      {releases.map((release) => (
+        <li class="release-item">
+
+          <button class="release-row" data-id={release.id} aria-expanded="false">
+            <span class="release-artist">({release.artist})</span>
+            <span class="release-catalog">({release.catalog})</span>
+            <div class="release-thumb">
+              {release.images?.length
+                ? <img src={release.images[0]} alt={release.artist} />
+                : <div class="thumb-placeholder"></div>
+              }
+            </div>
+          </button>
+
+          <div class="release-detail" id={`detail-${release.id}`} hidden>
+            <div class="detail-inner">
+
+              <!-- Vänster: text -->
+              <div class="detail-content">
+                <div class="meta-columns">
+
+                  <div class="meta-fields">
+                    <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>
+                    <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>
+                    <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{release.date}</span></div>
+                    <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease ?? "#"} class="meta-link">Download</a></div>
+                    {release.artistBiography && <a href={release.artistBiography} class="meta-link">Artist Biography download</a>}
+                    <div class="meta-row"><span class="meta-label">Artwork:</span> <span class="meta-value">{release.artwork}</span></div>
+                    <div class="meta-row"><span class="meta-label">Producer:</span> <span class="meta-value">{release.producer}</span></div>
+                    <div class="meta-row"><span class="meta-label">Photo:</span> <span class="meta-value">{release.photo}</span></div>
+                    <div class="meta-row"><span class="meta-label">Mixing:</span> <span class="meta-value">{release.mixing}</span></div>
+                    <div class="meta-row"><span class="meta-label">Studio:</span> <span class="meta-value">{release.studio}</span></div>
+                    <div class="meta-row"><span class="meta-label">Mastering:</span> <span class="meta-value">{release.mastering}</span></div>
+                    {release.pressPack && <a href={release.pressPack} class="meta-link">Press Pack Download</a>}
+                  </div>
+
+                  {release.tracklist && (
+                    <div class="tracklist">
+                      <span class="meta-label">Tracklist:</span>
+                      {release.tracklist.map((track) => <div class="meta-value">{track}</div>)}
+                    </div>
+                  )}
+
+                </div>
+
+                <div class="detail-links">
+                  {release.stream && <a href={release.stream} class="meta-link">Stream</a>}
+                  {release.buyDigital && <a href={release.buyDigital} class="meta-link">Buy digital</a>}
+                  {release.shop && <a href={release.shop} class="meta-link">Shop</a>}
+                </div>
+
+                <div class="social-icons">
+                  {release.instagram && <a href={release.instagram}><img src="/icons/instagram.svg" alt="Instagram" /></a>}
+                  {release.bandcamp && <a href={release.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" /></a>}
+                  {release.spotify && <a href={release.spotify}><img src="/icons/spotify.svg" alt="Spotify" /></a>}
+                </div>
+              </div>
+
+              <!-- Höger: bildspel -->
+              <div class="detail-image-wrap" data-slideshow={release.id}>
+                <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+                {release.images?.length
+                  ? release.images.map((src, i) => (
+                      <img
+                        src={src}
+                        alt={release.artist}
+                        class="detail-image"
+                        data-index={i}
+                        style={i === 0 ? "" : "display:none"}
+                      />
+                    ))
+                  : <div class="image-placeholder"></div>
+                }
+                <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+              </div>
+
+            </div>
+          </div>
+
+        </li>
+      ))}
+    </ul>
+
+    <span class="upcoming-header">Upcoming releases</span>
+
+    <ul class="release-list">
+      {upcoming.map((release) => (
+        <li class="release-item">
+          <button class="release-row" data-id={release.id} aria-expanded="false">
+            <span class="release-artist">({release.artist})</span>
+            <span class="release-catalog">({release.catalog})</span>
+            <div class="release-thumb thumb-placeholder"></div>
+          </button>
+          <div class="release-detail" id={`detail-${release.id}`} hidden>
+            <div class="detail-inner">
+              <div class="detail-meta">
+                <div class="meta-fields">
+                  <div class="meta-row"><span class="meta-label">Title:</span></div>
+                  <div class="meta-row"><span class="meta-label">Format:</span></div>
+                  <div class="meta-row"><span class="meta-label">Date:</span></div>
+                </div>
+              </div>
+              <div class="detail-image-wrap">
+                <div class="image-placeholder"></div>
+              </div>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+  </main>
+</Layout>
+
+<script>
+  // Accordion
+  const rows = document.querySelectorAll<HTMLButtonElement>('.release-row');
+
+  rows.forEach((row) => {
+    row.addEventListener('click', () => {
+      const id = row.dataset.id;
+      const detail = document.getElementById(`detail-${id}`);
+      const isOpen = row.getAttribute('aria-expanded') === 'true';
+
+      rows.forEach((r) => {
+        r.setAttribute('aria-expanded', 'false');
+        r.classList.remove('active');
+      });
+      document.querySelectorAll<HTMLElement>('.release-detail').forEach((d) => {
+        d.hidden = true;
+      });
+
+      if (!isOpen && detail) {
+        detail.hidden = false;
+        row.setAttribute('aria-expanded', 'true');
+        row.classList.add('active');
+        row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  // Bildspel
+  document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((wrap) => {
+    const images = wrap.querySelectorAll<HTMLImageElement>('img.detail-image');
+    if (images.length <= 1) return;
+
+    let current = 0;
+
+    const show = (index: number) => {
+      images.forEach((img, i) => {
+        img.style.display = i === index ? 'block' : 'none';
+      });
+    };
+
+    wrap.querySelector('.nav-prev')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      current = (current - 1 + images.length) % images.length;
+      show(current);
+    });
+
+    wrap.querySelector('.nav-next')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      current = (current + 1) % images.length;
+      show(current);
+    });
+  });
+</script>
+
+<style>
+  .main {
+    padding: 40px 40px 120px;
+  }
+
+  .year {
+    display: block;
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #727373;
+    margin-bottom: 8px;
+  }
+
+  .release-list {
+    list-style: none;
+    margin: 0 0 48px;
+    padding: 0;
+  }
+
+  /* Rad */
+  .release-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 64px;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 12px 0;
+    border-top: 1px solid #727373;
+    border-bottom: 1px solid #727373;
+    background: none;
+    border-left: none;
+    border-right: none;
+    cursor: pointer;
+    text-align: left;
+    margin-bottom: -1px;
+  }
+
+  .release-row.active {
+    border-bottom-color: #ed1c24;
+  }
+
+  .release-row:hover .release-artist,
+  .release-row.active .release-artist {
+    color: #ed1c24;
+  }
+
+  .release-artist {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: #ffffff;
+    transition: color 0.15s;
+  }
+
+  .release-catalog {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: #ed1c24;
+  }
+
+  .release-thumb {
+    width: 64px;
+    height: 64px;
+    justify-self: end;
+  }
+
+  .release-thumb img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .thumb-placeholder {
+    width: 64px;
+    height: 64px;
+    background-color: #727373;
+  }
+
+  /* Accordion-panel */
+  .release-detail {
+    border-bottom: 1px solid #727373;
+  }
+
+  .detail-inner {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0;
+  }
+
+  /* Vänster textinnehåll */
+  .detail-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 16px 40px 24px 0;
+  }
+
+  /* Två sub-kolumner: meta-fields + tracklist */
+  .meta-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .meta-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .meta-row {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .meta-label {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #ed1c24;
+  }
+
+  .meta-value {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #ffffff;
+  }
+
+  .meta-link {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #ed1c24;
+    text-decoration: underline;
+    display: block;
+    line-height: 1.6;
+  }
+
+  .tracklist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+  }
+
+  .detail-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .social-icons {
+    display: flex;
+    gap: 12px;
+  }
+
+  .social-icons img {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Bild — höger kolumn */
+  .detail-image-wrap {
+    position: relative;
+    width: 600px;
+    height: 600px;
+    overflow: hidden;
+  }
+
+  .detail-image {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  .image-placeholder {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: #727373;
+  }
+
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #ed1c24;
+    font-family: "Space Mono", monospace;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px;
+    z-index: 1;
+  }
+
+  .nav-prev { left: 12px; }
+  .nav-next { right: 12px; }
+
+  .upcoming-header {
+    display: block;
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: #c7c7c6;
+    margin-bottom: 8px;
+  }
+</style>
