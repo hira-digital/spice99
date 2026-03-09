@@ -1,43 +1,89 @@
-# Astro Starter Kit: Minimal
+# Spice Recordings — spice99
 
-```sh
-npm create astro@latest -- --template minimal
+Webbplats för Spice Recordings, ett skivbolag och klubb i Stockholm.
+
+- **Adress:** Götgatan 99, 116 62 Stockholm
+- **Kontakt:** spice99@gmail.com
+- **Öppettider klubb:** 21:00–03:00
+
+## Stack
+
+- [Astro 5](https://astro.build) — statisk site generator
+- [Tailwind CSS v4](https://tailwindcss.com) — styling
+- [WordPress](https://wordpress.org) — headless CMS via REST API (under utveckling)
+- [Shopify Storefront API](https://shopify.dev/docs/api/storefront) — shop (planerad)
+- **Hosting:** Netlify (frontend) + Oderland (WordPress)
+
+## Sidor
+
+| Rutt             | Sida                                              |
+| ---------------- | ------------------------------------------------- |
+| `/`              | Startsida — tre kolumner: Merch, Releases, Events |
+| `/label`         | Lista över releases med accordion                 |
+| `/label/[slug]`  | Enskild release                                   |
+| `/events`        | Events grupperade per datum                       |
+| `/artist`        | Artistgrid                                        |
+| `/artist/[slug]` | Artistsida med bildspel                           |
+| `/shop`          | Platshållare — länk till Shopify                  |
+
+## Komma igång
+
+```bash
+npm install
+npm run dev
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Öppna [localhost:4321](http://localhost:4321) i webbläsaren.
 
-## 🚀 Project Structure
+## Kommandon
 
-Inside of your Astro project, you'll see the following folders and files:
+| Kommando          | Beskrivning                             |
+| ----------------- | --------------------------------------- |
+| `npm run dev`     | Startar dev-server på `localhost:4321`  |
+| `npm run build`   | Bygger produktionssajten till `./dist/` |
+| `npm run preview` | Förhandsgranskar bygget lokalt          |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
+## Design
+
+Design av Maja. Designfiler (PDF + PNG) finns i `public/design/`.
+
+### Färger
+
+| Namn             | Hex       |
+| ---------------- | --------- |
+| Svart (bakgrund) | `#000000` |
+| Röd (accent)     | `#ed1c24` |
+| Ljusgrå          | `#c7c7c6` |
+| Mörkgrå          | `#727373` |
+| Sidfot           | `#f0efef` |
+
+### Typsnitt
+
+- **Space Mono** — används för all text (laddas via Google Fonts)
+- **Dirty Bleed Display** — används endast för shop/cart (lokal font i `public/fonts/`)
+
+## Filstruktur
+
 ```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+src/
+  components/
+    Ticker.astro       Scrollande röd ticker längst upp
+    LogoBand.astro     Scrollande logotypband
+    Nav.astro          Huvudnavigation
+    Footer.astro       Sidfot
+  layouts/
+    layout.astro       Gemensam layout för alla sidor
+  pages/
+    index.astro
+    label/
+    events/
+    artist/
+    shop/
+  styles/
+    global.css
+public/
+  fonts/               Dirty Bleed Display
+  icons/               SVG-ikoner (Instagram, Bandcamp, Spotify)
+  images/              Bilder (artists, releases, home, logos)
+  design/              Designfiler från Maja
+```
