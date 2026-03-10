@@ -62,6 +62,10 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
           </select>
         )}
 
+        <div class="product-price-row">
+          <span class="product-price">{priceStr}</span>
+        </div>
+
         <div class="cart-row">
           <button
             class="add-to-cart-btn"
@@ -79,7 +83,6 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
           >
             Sold out
           </button>
-          <span class="product-price">{priceStr}</span>
         </div>
 
       </div>
@@ -180,10 +183,17 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
 
   .title-box {
     background-color: #727373;
-    display: inline-flex;
-    flex-direction: column;
-    gap: 4px;
+    display: block;
+    width: 100%;
     padding: 10px 16px;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 700px) {
+    .title-box {
+      display: inline-block;
+      width: auto;
+    }
   }
 
   .product-title {
@@ -221,10 +231,27 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
 
   .variant-select:focus { outline: 1px solid #ed1c24; }
 
+  .product-price-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
   .cart-row {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 16px;
+  }
+
+  .cart-row .add-to-cart-btn,
+  .cart-row .sold-out-btn {
+    flex: 1;
+  }
+
+  @media (min-width: 700px) {
+    .cart-row .add-to-cart-btn,
+    .cart-row .sold-out-btn {
+      flex: none;
+    }
   }
 
   .add-to-cart-btn {
@@ -257,7 +284,8 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
 
   .product-price {
     font-family: "Space Mono", monospace;
-    font-size: 16px;
+    font-size: 18px;
+    font-weight: 700;
     color: #ffffff;
   }
 
