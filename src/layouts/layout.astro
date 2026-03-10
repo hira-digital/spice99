@@ -5,9 +5,9 @@ import LogoBand from '../components/LogoBand.astro'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import SEO from '../components/SEO.astro'
+import Cart from '../components/Cart.astro'
 
 const { title, yoastHead } = Astro.props
-const comingSoon = import.meta.env.PUBLIC_COMING_SOON === 'true'
 ---
 
 <html lang="sv">
@@ -20,8 +20,6 @@ const comingSoon = import.meta.env.PUBLIC_COMING_SOON === 'true'
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
     <title>{title} — Spice Recordings</title>
     {yoastHead && <SEO yoastHead={yoastHead} />}
-    {comingSoon && <style>body{display:none}</style>}
-    {comingSoon && <script>window.location.replace('/')</script>}
   </head>
   <body class="bg-black text-white">
     <Ticker />
@@ -32,6 +30,7 @@ const comingSoon = import.meta.env.PUBLIC_COMING_SOON === 'true'
         <slot />
       </div>
       <Footer />
+    <Cart />
     </div>
     <script>
       document.querySelectorAll<HTMLElement>('body *:not(script):not(style)').forEach((el) => {

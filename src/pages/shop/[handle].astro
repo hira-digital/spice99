@@ -1,0 +1,382 @@
+---
+import Layout from '../../layouts/layout.astro'
+import { shopifyFetch, ALL_PRODUCTS_QUERY, PRODUCT_QUERY } from '../../lib/shopify'
+
+export async function getStaticPaths() {
+  const { data } = await shopifyFetch(ALL_PRODUCTS_QUERY);
+  const products = data?.products?.edges ?? [];
+  return products.map(({ node }: any) => ({
+    params: { handle: node.handle },
+  }));
+}
+
+const { handle } = Astro.params;
+const { data } = await shopifyFetch(PRODUCT_QUERY, { handle });
+const product = data?.product;
+
+if (!product) return Astro.redirect('/shop');
+
+const images = product.images.edges.map(({ node }: any) => ({
+  url: node.url,
+  alt: node.altText ?? product.title,
+}));
+
+const variants = product.variants.edges.map(({ node }: any) => ({
+  id: node.id,
+  title: node.title,
+  price: parseFloat(node.price.amount),
+  currency: node.price.currencyCode,
+  available: node.availableForSale,
+}));
+
+const firstVariant = variants[0];
+const currencySymbol = firstVariant?.currency === 'EUR' ? '€' : firstVariant?.currency;
+const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
+---
+
+<Layout title={product.title}>
+  <main class="main">
+
+    <div class="product-layout">
+
+      <!-- Vänster: info -->
+      <div class="product-info">
+
+        <div class="title-box">
+          <h1 class="product-title">{product.title}</h1>
+        </div>
+
+        {product.descriptionHtml && (
+          <div class="description" set:html={product.descriptionHtml} />
+        )}
+
+        {variants.length > 1 && (
+          <select class="variant-select" id="variant-select">
+            <option value="" disabled selected>Select your size</option>
+            {variants.map((v) => (
+              <option value={v.id} disabled={!v.available} data-available={v.available ? 'true' : 'false'}>
+                {v.title}{!v.available ? ' — Sold out' : ''}
+              </option>
+            ))}
+          </select>
+        )}
+
+        <div class="cart-row" id="cart-row">
+          <button
+            class="add-to-cart-btn"
+            id="add-to-cart"
+            data-variant={variants.length === 1 ? firstVariant?.id : ''}
+            disabled={variants.length === 1 && !firstVariant?.available}
+          >
+            Add to cart
+          </button>
+          <span class="product-price">{priceStr}</span>
+        </div>
+
+        <form
+          class="notify-form"
+          id="notify-form"
+          name="notify-stock"
+          method="POST"
+          data-netlify="true"
+          hidden
+        >
+          <input type="hidden" name="form-name" value="notify-stock" />
+          <input type="hidden" name="product" value={product.title} />
+          <input type="hidden" name="variant" id="notify-variant-name" value="" />
+          <p class="notify-label">Notify me when available</p>
+          <div class="notify-row">
+            <input type="email" name="email" class="notify-email" placeholder="Your email" required />
+            <button type="submit" class="notify-btn">Send</button>
+          </div>
+          <p class="notify-success" id="notify-success" hidden>Thanks! We'll let you know.</p>
+        </form>
+
+      </div>
+
+      <!-- Höger: bildspel -->
+      <div class="slideshow" data-slideshow>
+        <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+        {images.map((img, i) => (
+          <img
+            src={img.url}
+            alt={img.alt}
+            class="slide-image"
+            data-index={i}
+            style={i === 0 ? '' : 'display:none'}
+          />
+        ))}
+        {images.length === 0 && <div class="image-placeholder"></div>}
+        <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+      </div>
+
+    </div>
+
+  </main>
+</Layout>
+
+<script>
+  // Bildspel
+  const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
+  if (wrap) {
+    const images = wrap.querySelectorAll<HTMLImageElement>('img.slide-image');
+    if (images.length > 1) {
+      let current = 0;
+      const show = (i: number) => images.forEach((img, idx) => { img.style.display = idx === i ? 'block' : 'none'; });
+      wrap.querySelector('.nav-prev')?.addEventListener('click', () => { current = (current - 1 + images.length) % images.length; show(current); });
+      wrap.querySelector('.nav-next')?.addEventListener('click', () => { current = (current + 1) % images.length; show(current); });
+    }
+  }
+
+  // Variant-select
+  const select      = document.getElementById('variant-select') as HTMLSelectElement;
+  const btn         = document.getElementById('add-to-cart') as HTMLButtonElement;
+  const cartRow     = document.getElementById('cart-row') as HTMLDivElement;
+  const notifyForm  = document.getElementById('notify-form') as HTMLFormElement;
+  const notifyVariantName = document.getElementById('notify-variant-name') as HTMLInputElement;
+  const notifySuccess = document.getElementById('notify-success') as HTMLParagraphElement;
+
+  function applyVariantState(variantId: string, available: boolean, variantTitle: string) {
+    btn.dataset.variant = variantId;
+    if (available) {
+      cartRow.hidden = false;
+      notifyForm.hidden = true;
+    } else {
+      cartRow.hidden = true;
+      notifyForm.hidden = false;
+      if (notifyVariantName) notifyVariantName.value = variantTitle;
+    }
+  }
+
+  select?.addEventListener('change', () => {
+    const opt = select.options[select.selectedIndex];
+    const available = opt.dataset.available === 'true';
+    applyVariantState(select.value, available, opt.text.replace(' — Sold out', '').trim());
+  });
+
+  // Add to cart
+  btn?.addEventListener('click', () => {
+    if (!btn.dataset.variant) return;
+    document.dispatchEvent(new CustomEvent('cart:add', {
+      detail: { variantId: btn.dataset.variant },
+    }));
+  });
+
+  // Notify form — prevent default, show success message
+  notifyForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(notifyForm);
+    await fetch('/', { method: 'POST', body: new URLSearchParams(formData as any) });
+    notifyForm.querySelector('.notify-row')!.setAttribute('hidden', '');
+    notifySuccess!.hidden = false;
+  });
+</script>
+
+<style>
+  .main {
+    padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 120px);
+  }
+
+  .product-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  /* Mobil: bild överst */
+  .slideshow { order: -1; }
+
+  @media (min-width: 700px) {
+    .product-layout {
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .slideshow { order: 0; }
+  }
+
+  /* Info */
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .title-box {
+    background-color: #727373;
+    display: inline-block;
+    padding: 10px 16px;
+  }
+
+  .product-title {
+    font-family: "Space Mono", monospace;
+    font-size: clamp(16px, 2.5vw, 24px);
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .description {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    color: #c7c7c6;
+    line-height: 1.75;
+  }
+
+  .description :global(p) { margin: 0 0 10px; }
+  .description :global(a) { color: #ed1c24; }
+
+  .meta-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-row {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .meta-label {
+    color: #ed1c24;
+    font-weight: 700;
+  }
+
+  .variant-select {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #727373;
+    padding: 8px 12px;
+    cursor: pointer;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .variant-select:focus { outline: 1px solid #ed1c24; }
+
+  .cart-row {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .add-to-cart-btn {
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 18px;
+    background-color: #727373;
+    color: #ffffff;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background-color 0.15s;
+  }
+
+  .add-to-cart-btn:hover {
+    background-color: #ed1c24;
+    color: #000000;
+  }
+
+  .product-price {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: #ffffff;
+  }
+
+  .notify-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .notify-label {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ed1c24;
+    margin: 0;
+  }
+
+  .notify-row {
+    display: flex;
+    gap: 0;
+  }
+
+  .notify-email {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    background-color: #000000;
+    color: #ffffff;
+    border: 1px solid #727373;
+    border-right: none;
+    padding: 10px 12px;
+    flex: 1;
+    outline: none;
+  }
+
+  .notify-email:focus { border-color: #ed1c24; }
+
+  .notify-btn {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    font-weight: 700;
+    background-color: #727373;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s;
+  }
+
+  .notify-btn:hover { background-color: #ed1c24; }
+
+  .notify-success {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    color: #c7c7c6;
+    margin: 0;
+  }
+
+  /* Bildspel */
+  .slideshow {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: #1a1a1a;
+  }
+
+  .slide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .image-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: #727373;
+  }
+
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #ed1c24;
+    font-family: "Space Mono", monospace;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 8px;
+    z-index: 1;
+  }
+
+  .nav-prev { left: 12px; }
+  .nav-next { right: 12px; }
+</style>

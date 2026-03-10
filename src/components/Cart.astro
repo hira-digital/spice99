@@ -1,0 +1,505 @@
+---
+const store = import.meta.env.PUBLIC_SHOPIFY_STORE;
+const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
+---
+
+<button id="cart-float-btn" class="cart-float-btn" hidden aria-label="Öppna kundvagn">
+  Cart(<span id="cart-float-count">0</span>)
+</button>
+
+<div id="cart-overlay" class="cart-overlay" hidden></div>
+
+<div id="cart-panel" class="cart-panel" aria-hidden="true">
+  <div class="cart-header">
+    <span class="cart-title">Cart</span>
+    <button id="cart-close" class="cart-close" aria-label="Stäng kundvagn">✕</button>
+  </div>
+
+  <ul id="cart-items" class="cart-items"></ul>
+  <div id="cart-empty" class="cart-empty">Your cart is empty.</div>
+
+  <div id="cart-footer" class="cart-footer" hidden>
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span id="cart-total" class="cart-total-value"></span>
+    </div>
+    <a id="cart-checkout" href="#" class="cart-checkout-btn" target="_blank" rel="noopener">
+      Checkout
+    </a>
+  </div>
+</div>
+
+<script define:vars={{ store, token }}>
+  const ENDPOINT = `https://${store}/api/2024-01/graphql.json`;
+  const HEADERS  = { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': token };
+
+  const CART_FRAGMENT = `
+    id checkoutUrl
+    lines(first: 100) {
+      edges { node {
+        id quantity
+        merchandise { ... on ProductVariant {
+          id title
+          price { amount currencyCode }
+          product {
+            title
+            featuredImage { url }
+            variants(first: 20) {
+              edges { node {
+                id title availableForSale
+              }}
+            }
+          }
+        }}
+      }}
+    }
+    cost { totalAmount { amount currencyCode } }
+  `;
+
+  async function gql(query, variables = {}) {
+    const r = await fetch(ENDPOINT, { method: 'POST', headers: HEADERS, body: JSON.stringify({ query, variables }) });
+    return r.json();
+  }
+
+  async function createCart(variantId) {
+    const { data } = await gql(`mutation($lines:[CartLineInput!]){cartCreate(input:{lines:$lines}){cart{${CART_FRAGMENT}}}}`, { lines: [{ merchandiseId: variantId, quantity: 1 }] });
+    return data.cartCreate.cart;
+  }
+
+  async function addToCart(cartId, variantId) {
+    const { data } = await gql(`mutation($cartId:ID!,$lines:[CartLineInput!]!){cartLinesAdd(cartId:$cartId,lines:$lines){cart{${CART_FRAGMENT}}}}`, { cartId, lines: [{ merchandiseId: variantId, quantity: 1 }] });
+    return data.cartLinesAdd.cart;
+  }
+
+  async function updateQuantity(cartId, lineId, quantity) {
+    const { data } = await gql(`mutation($cartId:ID!,$lines:[CartLineUpdateInput!]!){cartLinesUpdate(cartId:$cartId,lines:$lines){cart{${CART_FRAGMENT}}}}`, { cartId, lines: [{ id: lineId, quantity }] });
+    return data.cartLinesUpdate.cart;
+  }
+
+  async function removeFromCart(cartId, lineId) {
+    const { data } = await gql(`mutation($cartId:ID!,$lineIds:[ID!]!){cartLinesRemove(cartId:$cartId,lineIds:$lineIds){cart{${CART_FRAGMENT}}}}`, { cartId, lineIds: [lineId] });
+    return data.cartLinesRemove.cart;
+  }
+
+  async function updateVariant(cartId, lineId, newVariantId) {
+    const { data } = await gql(`mutation($cartId:ID!,$lines:[CartLineUpdateInput!]!){cartLinesUpdate(cartId:$cartId,lines:$lines){cart{${CART_FRAGMENT}}}}`, { cartId, lines: [{ id: lineId, merchandiseId: newVariantId }] });
+    return data.cartLinesUpdate.cart;
+  }
+
+  let cartId = localStorage.getItem('spice99_cart_id') || null;
+
+  const panel      = document.getElementById('cart-panel');
+  const overlay    = document.getElementById('cart-overlay');
+  const itemsEl    = document.getElementById('cart-items');
+  const emptyEl    = document.getElementById('cart-empty');
+  const footerEl   = document.getElementById('cart-footer');
+  const totalEl    = document.getElementById('cart-total');
+  const checkoutEl = document.getElementById('cart-checkout');
+  const floatBtn   = document.getElementById('cart-float-btn');
+  const floatCount = document.getElementById('cart-float-count');
+
+  function openCart()  { panel.setAttribute('aria-hidden','false'); panel.classList.add('open'); overlay.hidden = false; document.body.style.overflow = 'hidden'; }
+  function closeCart() { panel.setAttribute('aria-hidden','true');  panel.classList.remove('open'); overlay.hidden = true; document.body.style.overflow = ''; }
+
+  document.getElementById('cart-close').addEventListener('click', closeCart);
+  overlay.addEventListener('click', closeCart);
+
+  function renderCart(cart) {
+    const lines = cart.lines.edges.map(e => e.node);
+    itemsEl.innerHTML = '';
+
+    if (lines.length === 0) {
+      emptyEl.hidden = false;
+      footerEl.hidden = true;
+      floatBtn.hidden = true;
+      return;
+    }
+
+    emptyEl.hidden = true;
+    footerEl.hidden = false;
+
+    let totalCount = 0;
+    lines.forEach(line => {
+      totalCount += line.quantity;
+      const m    = line.merchandise;
+      const img  = m.product.featuredImage?.url ?? '';
+      const code = m.price.currencyCode;
+      const amt  = parseFloat(m.price.amount).toFixed(0);
+      const priceLabel = code === 'SEK' ? `${amt}kr` : code === 'EUR' ? `€${amt}` : `${amt} ${code}`;
+      const titleText = m.product.title + (m.title !== 'Default Title' ? ' / ' + m.title : '');
+      const variants  = m.product.variants.edges.map(e => e.node);
+      const hasVariants = variants.length > 1;
+
+      const variantSelectHtml = hasVariants ? `
+        <div class="cart-item-variant-row">
+          <select class="cart-item-variant-select" data-line-id="${line.id}">
+            <option value="" disabled>Select your size</option>
+            ${variants.map(v => `
+              <option value="${v.id}" ${v.id === m.id ? 'selected' : ''} ${!v.availableForSale ? 'disabled' : ''}>
+                ${v.title}${!v.availableForSale ? ' — Sold out' : ''}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+      ` : '';
+
+      const li = document.createElement('li');
+      li.className = 'cart-item';
+      li.innerHTML = `
+        <div class="cart-item-price-row">
+          <span class="cart-item-price">${priceLabel}</span>
+        </div>
+        <div class="cart-item-body">
+          ${img
+            ? `<img src="${img}" alt="${m.product.title}" class="cart-item-image" />`
+            : '<div class="cart-item-image-placeholder"></div>'
+          }
+          <div class="cart-item-qty">
+            <button class="qty-btn qty-minus" data-line-id="${line.id}" data-qty="${line.quantity}">-</button>
+            <span class="qty-num">${line.quantity}</span>
+            <button class="qty-btn qty-plus" data-line-id="${line.id}" data-qty="${line.quantity}">+</button>
+          </div>
+        </div>
+        <div class="cart-item-title-bar">
+          <span class="cart-item-title-text">${titleText}</span>
+          <button class="cart-item-remove" data-line-id="${line.id}" aria-label="Ta bort">✕</button>
+        </div>
+        ${variantSelectHtml}
+      `;
+      itemsEl.appendChild(li);
+    });
+
+    const tCode = cart.cost.totalAmount.currencyCode;
+    const tAmt  = parseFloat(cart.cost.totalAmount.amount).toFixed(0);
+    totalEl.textContent = tCode === 'SEK' ? `${tAmt} kr` : tCode === 'EUR' ? `€${tAmt}` : `${tAmt} ${tCode}`;
+    checkoutEl.href = cart.checkoutUrl;
+    floatBtn.hidden = false;
+    floatCount.textContent = totalCount;
+
+    itemsEl.querySelectorAll('.qty-minus').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const lineId = btn.dataset.lineId;
+        const qty    = parseInt(btn.dataset.qty) - 1;
+        const updatedCart = qty <= 0
+          ? await removeFromCart(cartId, lineId)
+          : await updateQuantity(cartId, lineId, qty);
+        renderCart(updatedCart);
+      });
+    });
+
+    itemsEl.querySelectorAll('.qty-plus').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const lineId = btn.dataset.lineId;
+        const qty    = parseInt(btn.dataset.qty) + 1;
+        const updatedCart = await updateQuantity(cartId, lineId, qty);
+        renderCart(updatedCart);
+      });
+    });
+
+    itemsEl.querySelectorAll('.cart-item-remove').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const updatedCart = await removeFromCart(cartId, btn.dataset.lineId);
+        renderCart(updatedCart);
+      });
+    });
+
+    itemsEl.querySelectorAll('.cart-item-variant-select').forEach(select => {
+      select.addEventListener('change', async () => {
+        const updatedCart = await updateVariant(cartId, select.dataset.lineId, select.value);
+        renderCart(updatedCart);
+      });
+    });
+  }
+
+  // Restore cart on page load
+  async function restoreCart() {
+    if (!cartId) return;
+    const { data } = await gql(`query($id:ID!){cart(id:$id){${CART_FRAGMENT}}}`, { id: cartId });
+    if (data?.cart) {
+      renderCart(data.cart);
+    } else {
+      // Cart expired — clear stored id
+      localStorage.removeItem('spice99_cart_id');
+      cartId = null;
+    }
+  }
+
+  restoreCart();
+
+  document.addEventListener('cart:add', async (e) => {
+    const { variantId } = e.detail;
+    let cart;
+    if (!cartId) {
+      cart   = await createCart(variantId);
+      cartId = cart.id;
+      localStorage.setItem('spice99_cart_id', cartId);
+    } else {
+      cart = await addToCart(cartId, variantId);
+    }
+    renderCart(cart);
+    openCart();
+  });
+
+  floatBtn?.addEventListener('click', openCart);
+</script>
+
+<style is:global>
+  /* ── Float button ── */
+  .cart-float-btn {
+    position: fixed;
+    top: 160px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99;
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 18px;
+    background-color: #727373;
+    color: #000000;
+    border: none;
+    padding: 10px 18px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .cart-float-btn:hover {
+    background-color: #ed1c24;
+    color: #ffffff;
+  }
+
+  /* ── Overlay ── */
+  .cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 100;
+  }
+
+  /* ── Panel ── */
+  .cart-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: min(460px, 100vw);
+    height: 100vh;
+    background-color: #ffffff;
+    z-index: 101;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+  }
+  .cart-panel.open {
+    transform: translateX(0);
+  }
+
+  /* ── Header ── */
+  .cart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 2px solid #ed1c24;
+    flex-shrink: 0;
+  }
+  .cart-title {
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 26px;
+    color: #ed1c24;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+  .cart-close {
+    background: none;
+    border: none;
+    color: #000000;
+    font-family: "Space Mono", monospace;
+    font-size: 22px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .cart-close:hover { color: #ed1c24; }
+
+  /* ── Items list ── */
+  .cart-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    overflow-y: auto;
+  }
+  .cart-empty {
+    font-family: "Space Mono", monospace;
+    font-size: 13px;
+    color: #727373;
+    text-align: center;
+    padding: 48px 20px;
+  }
+
+  /* ── Single item ── */
+  .cart-item {
+    border-bottom: 1px solid #d8d8d8;
+  }
+
+  /* Price row — right-aligned, above image */
+  .cart-item-price-row {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 16px 4px;
+  }
+  .cart-item-price {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #000000;
+  }
+
+  /* Body: image left, qty controls right bottom-aligned */
+  .cart-item-body {
+    display: flex;
+    align-items: flex-end;
+  }
+  .cart-item-image {
+    width: 72%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+    flex-shrink: 0;
+  }
+  .cart-item-image-placeholder {
+    width: 72%;
+    aspect-ratio: 1 / 1;
+    background-color: #c7c7c6;
+    flex-shrink: 0;
+    /* X placeholder via SVG background */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='0' x2='100%25' y2='100%25' stroke='%23999' stroke-width='1'/%3E%3Cline x1='100%25' y1='0' x2='0' y2='100%25' stroke='%23999' stroke-width='1'/%3E%3C/svg%3E");
+  }
+  .cart-item-qty {
+    flex: 1;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-bottom: 12px;
+  }
+
+  /* Title bar — full width grey */
+  .cart-item-title-bar {
+    background-color: #c7c7c6;
+    padding: 7px 10px 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .cart-item-title-text {
+    font-family: "Space Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: #000000;
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+  }
+  .cart-item-remove {
+    background: none;
+    border: none;
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #000000;
+    cursor: pointer;
+    padding: 0 2px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.15s;
+  }
+  .cart-item-remove:hover { color: #ed1c24; }
+
+  /* Variant select */
+  .cart-item-variant-row {
+    padding: 8px 12px;
+    background-color: #ffffff;
+  }
+  .cart-item-variant-select {
+    font-family: "Space Mono", monospace;
+    font-size: 12px;
+    background-color: #ffffff;
+    color: #000000;
+    border: 1px solid #c7c7c6;
+    padding: 5px 8px;
+    width: 100%;
+    cursor: pointer;
+  }
+  .cart-item-variant-select:focus { outline: 1px solid #ed1c24; border-color: #ed1c24; }
+
+  /* Qty buttons */
+  .qty-btn {
+    background: none;
+    border: none;
+    font-family: "Space Mono", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: #000000;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .qty-btn:hover { color: #ed1c24; }
+  .qty-num {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #000000;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  /* ── Footer ── */
+  .cart-footer {
+    border-top: 2px solid #ed1c24;
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+  .cart-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .cart-total-label {
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 22px;
+    color: #ed1c24;
+    letter-spacing: 0.04em;
+  }
+  .cart-total-value {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #000000;
+  }
+  .cart-checkout-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 20px;
+    letter-spacing: 0.05em;
+    background-color: #ed1c24;
+    color: #ffffff;
+    border: none;
+    padding: 14px 24px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .cart-checkout-btn:hover {
+    background-color: #000000;
+    color: #ed1c24;
+  }
+</style>
