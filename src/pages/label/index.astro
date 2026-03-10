@@ -4,6 +4,8 @@ import Layout from '../../layouts/layout.astro'
 const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
 const data = await res.json();
 
+const today = new Date().toISOString().slice(0, 10).replace(/-/g, ''); // YYYYMMDD
+
 const allReleases = data.map((r: any) => ({
   id: r.slug,
   artist: r.acf.artist ?? r.title.rendered,
@@ -28,11 +30,10 @@ const allReleases = data.map((r: any) => ({
   bandcamp: r.acf.bandcamp ?? null,
   spotify: r.acf.spotify ?? null,
   tracklist: r.acf.tracklist ? r.acf.tracklist.split('\n').filter(Boolean) : [],
-  upcoming: r.acf.upcoming ?? false,
 }));
 
-const releases = allReleases.filter((r: any) => !r.upcoming);
-const upcoming = allReleases.filter((r: any) => r.upcoming);
+const releases = allReleases.filter((r: any) => !r.date || r.date <= today);
+const upcoming = allReleases.filter((r: any) => r.date > today);
 ---
 
 <Layout title="Label">

@@ -12,6 +12,11 @@ body {
   overflow-x: clip;
 }
 
+::selection {
+  background-color: #ed1c24;
+  color: #ffffff;
+}
+
 .page-wrap {
   position: relative;
   overflow: hidden;

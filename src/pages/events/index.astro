@@ -23,6 +23,10 @@ const formatDate = (raw: string) => {
   return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(2, 4)}`;
 };
 
+// Filtrera bort passerade events
+const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+events.splice(0, events.length, ...events.filter((e: any) => e.date && e.date >= today));
+
 // Sortera på ACF-datum (YYYYMMDD) stigande
 events.sort((a: any, b: any) => (a.date ?? '').localeCompare(b.date ?? ''));
 
@@ -56,9 +60,7 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
               <span class="event-time">{event.time}</span>
 
               <div class="event-content">
-                <a href={`/events/${event.id}`} class="event-name-link">
-                  <h2 class="event-name">{event.name}</h2>
-                </a>
+                <h2 class="event-name">{event.name}</h2>
                 <p class="event-description">{event.description}</p>
                 <div class="event-icons">
                   {event.link && <a href={event.link} class="event-link">Link</a>}
@@ -80,6 +82,10 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
 
       </section>
     ))}
+
+    <section class="past">
+      <a href="/events/previous" class="past-btn">PREVIOUS EVENTS</a>
+    </section>
 
   </main>
 </Layout>
@@ -186,14 +192,6 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     }
   }
 
-  .event-name-link {
-    text-decoration: none;
-  }
-
-  .event-name-link:hover .event-name {
-    color: #ed1c24;
-  }
-
   .event-name {
     font-family: "Space Mono", monospace;
     font-size: 16px;
@@ -263,5 +261,41 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     .image-placeholder {
       min-height: unset;
     }
+  }
+
+  .past {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(40px, 8vw, 80px);
+    padding: 0 clamp(16px, 3vw, 40px);
+  }
+
+  .past-btn {
+    font-family: "Space Mono", monospace;
+    font-weight: 700;
+    font-size: clamp(18px, 3vw, 42px);
+    color: #000000;
+    padding: 8px 20px;
+    text-decoration: none;
+    letter-spacing: 0.05em;
+    background-color: #ed1c24;
+    display: block;
+    width: 100%;
+    text-align: center;
+    border: 3px solid #000000;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 700px) {
+    .past-btn {
+      display: inline-block;
+      width: auto;
+    }
+  }
+
+  .past-btn:hover {
+    background-color: #000000;
+    color: #ed1c24;
+    border: 3px solid #ed1c24;
   }
 </style>

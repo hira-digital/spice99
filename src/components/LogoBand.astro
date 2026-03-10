@@ -2,7 +2,7 @@
 const repeat = 8;
 ---
 
-<div class="logo-band">
+<a href="/" class="logo-band" aria-label="Startsidan">
   <div class="logo-track">
     <div class="logo-set" aria-hidden="false">
       {Array.from({ length: repeat }).map(() => (
@@ -15,13 +15,16 @@ const repeat = 8;
       ))}
     </div>
   </div>
-</div>
+</a>
 
 <style>
   .logo-band {
     background-color: #000000;
     overflow: hidden;
     padding: 3px 0;
+    display: block;
+    text-decoration: none;
+    cursor: pointer;
   }
 
   .logo-track {
