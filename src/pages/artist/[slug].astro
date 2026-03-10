@@ -120,14 +120,35 @@ const artist = {
 
 <style>
   .main {
-    padding: 40px 40px 80px;
+    padding: clamp(0px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 80px);
   }
 
+  /* Mobil: en kolumn, foto överst */
   .artist-layout {
     display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: 60px;
-    align-items: stretch;
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .artist-slideshow {
+    order: -1;
+  }
+
+  /* Desktop: två kolumner sida vid sida */
+  @media (min-width: 700px) {
+    .main {
+      padding: 40px 40px 80px;
+    }
+
+    .artist-layout {
+      grid-template-columns: 5fr 7fr;
+      gap: 60px;
+      align-items: stretch;
+    }
+
+    .artist-slideshow {
+      order: 0;
+    }
   }
 
   /* Vänster */
@@ -135,18 +156,31 @@ const artist = {
     display: flex;
     flex-direction: column;
     gap: 0;
+    padding: 0;
+  }
+
+  @media (min-width: 700px) {
+    .artist-info {
+      padding: 0;
+    }
   }
 
   .name-block {
     background-color: #727373;
-    display: inline-block;
+    display: block;
     padding: 12px 18px;
     margin-bottom: 20px;
   }
 
+  @media (min-width: 700px) {
+    .name-block {
+      display: inline-block;
+    }
+  }
+
   .artist-name {
     font-family: "Space Mono", monospace;
-    font-size: 64px;
+    font-size: clamp(40px, 10vw, 64px);
     font-weight: 700;
     color: #ffffff;
     margin: 0;
@@ -219,12 +253,18 @@ const artist = {
     height: 36px;
   }
 
-  /* Höger: bildspel */
+  /* Bildspel — full bredd på mobil */
   .artist-slideshow {
     position: relative;
-    width: 500px;
+    width: 100%;
     aspect-ratio: 3 / 4;
-    margin-left: auto;
+  }
+
+  @media (min-width: 700px) {
+    .artist-slideshow {
+      width: 500px;
+      margin-left: auto;
+    }
   }
 
   .slide-image {

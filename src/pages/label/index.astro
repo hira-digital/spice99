@@ -222,7 +222,7 @@ const upcoming = [
 
 <style>
   .main {
-    padding: 40px 40px 120px;
+    padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 120px);
   }
 
   .year {
@@ -303,10 +303,24 @@ const upcoming = [
     border-bottom: 1px solid #727373;
   }
 
+  /* Mobil: en kolumn, bild överst */
   .detail-inner {
     display: grid;
-    grid-template-columns: 3fr 2fr;
-    gap: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .detail-image-wrap {
+    order: -1;
+  }
+
+  @media (min-width: 700px) {
+    .detail-inner {
+      grid-template-columns: 3fr 2fr;
+    }
+
+    .detail-image-wrap {
+      order: 0;
+    }
   }
 
   /* Vänster textinnehåll */
@@ -314,15 +328,27 @@ const upcoming = [
     display: flex;
     flex-direction: column;
     gap: 24px;
-    padding: 16px 40px 24px 0;
+    padding: 16px 0 24px;
+  }
+
+  @media (min-width: 700px) {
+    .detail-content {
+      padding: 16px 40px 24px 0;
+    }
   }
 
   /* Två sub-kolumner: meta-fields + tracklist */
   .meta-columns {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 16px;
     align-items: start;
+  }
+
+  @media (min-width: 700px) {
+    .meta-columns {
+      grid-template-columns: 1fr 1fr;
+    }
   }
 
   .meta-fields {
@@ -382,12 +408,20 @@ const upcoming = [
     height: 38px;
   }
 
-  /* Bild — höger kolumn */
+  /* Bild — full bredd på mobil, fast storlek på desktop */
   .detail-image-wrap {
     position: relative;
-    width: 600px;
-    height: 600px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
     overflow: hidden;
+  }
+
+  @media (min-width: 700px) {
+    .detail-image-wrap {
+      width: 600px;
+      height: 600px;
+      aspect-ratio: unset;
+    }
   }
 
   .detail-image {

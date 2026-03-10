@@ -45,15 +45,24 @@ import Layout from '../layouts/layout.astro'
 <style>
   .main {
     position: relative;
-    padding: 80px 0 250px;
+    padding: clamp(24px, 5vw, 80px) 0 clamp(80px, 17vw, 250px);
     overflow: hidden;
   }
 
-  /* Tre kolumner */
+  /* Kolumner — en på mobil, tre på desktop */
   .columns {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    padding: 0 clamp(16px, 3vw, 0px);
+  }
+
+  @media (min-width: 700px) {
+    .columns {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+      padding: 0;
+    }
   }
 
   .column {
@@ -80,7 +89,7 @@ import Layout from '../layouts/layout.astro'
   .column-label {
     font-family: "Space Mono", monospace;
     font-weight: 700;
-    font-size: 32px;
+    font-size: clamp(20px, 3vw, 32px);
     color: #ed1c24;
     letter-spacing: 0.02em;
     display: block;
@@ -90,20 +99,31 @@ import Layout from '../layouts/layout.astro'
   .community {
     display: flex;
     justify-content: center;
-    margin-top: 200px;
+    margin-top: clamp(60px, 14vw, 200px);
+    padding: 0 clamp(16px, 3vw, 0px);
   }
 
   .community-btn {
     font-family: "Space Mono", monospace;
     font-weight: 700;
-    font-size: 42px;
+    font-size: clamp(18px, 3vw, 42px);
     color: #000000;
     padding: 8px 20px;
     text-decoration: none;
     letter-spacing: 0.05em;
     background-color: #ed1c24;
-    display: inline-block;
+    display: block;
+    width: 100%;
+    text-align: center;
     border: 3px solid #000000;
+    box-sizing: border-box;
+  }
+
+  @media (min-width: 700px) {
+    .community-btn {
+      display: inline-block;
+      width: auto;
+    }
   }
 
   .community-btn:hover {

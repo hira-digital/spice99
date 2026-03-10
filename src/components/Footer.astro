@@ -3,32 +3,66 @@
 
 <footer>
   <div class="footer-inner">
-    <img src="/images/logos/s99-emblem.png" alt="S99" class="footer-logo" />
-    <span>SPICE RECORDINGS</span>
-    <span>spice99@gmail.com</span>
-    <span>Götgatan 99, 116 62</span>
-    <span>All rights reserved</span>
+    <div class="footer-bottom">
+      <img src="/images/logos/s99-emblem.png" alt="S99" class="footer-logo" />
+      <div class="footer-text">
+        <span>SPICE RECORDINGS</span>
+        <span>spice99@gmail.com</span>
+        <span>Götgatan 99, 116 62</span>
+        <span class="rights">All rights reserved</span>
+      </div>
+    </div>
   </div>
 </footer>
 
 <style>
-  footer {
-  }
-
   .footer-inner {
     border-top: 1px solid #ed1c24;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     max-width: 1440px;
     margin: 0 auto;
-    padding: 20px 40px;
+    padding: 16px clamp(16px, 3vw, 40px) 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  @media (min-width: 700px) {
+    .footer-inner {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+    }
+
+    .rights {
+      order: 0;
+    }
+  }
+
+
+  .footer-bottom {
+    display: grid;
+    grid-template-columns: 40% 60%;
+    align-items: center;
   }
 
   .footer-logo {
-    height: 48px;
+    height: 72px;
     width: auto;
     filter: invert(1);
+  }
+
+  .footer-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  @media (min-width: 700px) {
+    .footer-text {
+      flex-direction: row;
+      gap: 24px;
+    }
   }
 
   span {
