@@ -1,49 +1,38 @@
 ---
 import Layout from '../../layouts/layout.astro'
 
-const releases = [
-  {
-    id: "yikes",
-    artist: "YIKES",
-    catalog: "SPICE100",
-    images: [
-      "/images/releases/yikes.png",
-      "/images/home/releases.png",
-      "/images/artists/nitefish.png",
-    ],
-    title: "",
-    format: "",
-    date: "",
-    pressRelease: "#",
-    artistBiography: "#",
-    artwork: "",
-    producer: "",
-    photo: "",
-    mixing: "",
-    studio: "",
-    mastering: "",
-    pressPack: "#",
-    stream: "#",
-    buyDigital: "#",
-    shop: "#",
-    instagram: "#",
-    bandcamp: "#",
-    spotify: "#",
-    tracklist: ["SPÅR 1", "SPÅR 2", "SPÅR 3 etc"],
-    upcoming: false,
-  },
-  { id: "artist-2", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
-  { id: "artist-3", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
-  { id: "artist-4", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
-  { id: "artist-5", artist: "ARTIST", catalog: "SPICE101", images: [], upcoming: false },
-];
+const res = await fetch('http://spice99.local/wp-json/wp/v2/releases?acf_format=standard&per_page=100');
+const data = await res.json();
 
-const upcoming = [
-  { id: "upcoming-1", artist: "ARTIST", catalog: "SPICE100", image: null },
-  { id: "upcoming-2", artist: "ARTIST", catalog: "SPICE100", image: null },
-  { id: "upcoming-3", artist: "ARTIST", catalog: "SPICE100", image: null },
-  { id: "upcoming-4", artist: "ARTIST", catalog: "SPICE100", image: null },
-];
+const allReleases = data.map((r: any) => ({
+  id: r.slug,
+  artist: r.acf.artist ?? r.title.rendered,
+  catalog: r.acf.catalog ?? '',
+  images: (r.acf.images ?? []).map((img: any) => img.url),
+  title: r.title.rendered,
+  format: r.acf.format ?? '',
+  date: r.acf.date ?? '',
+  pressRelease: r.acf.press_release?.url ?? null,
+  artistBiography: r.acf.artist_biography?.url ?? null,
+  artwork: r.acf.artwork ?? '',
+  producer: r.acf.producer ?? '',
+  photo: r.acf.photo ?? '',
+  mixing: r.acf.mixing ?? '',
+  studio: r.acf.studio ?? '',
+  mastering: r.acf.mastering ?? '',
+  pressPack: r.acf.press_pack?.url ?? null,
+  stream: r.acf.stream ?? null,
+  buyDigital: r.acf.buy_digital ?? null,
+  shop: r.acf.shop ?? null,
+  instagram: r.acf.instagram ?? null,
+  bandcamp: r.acf.bandcamp ?? null,
+  spotify: r.acf.spotify ?? null,
+  tracklist: r.acf.tracklist ? r.acf.tracklist.split('\n').filter(Boolean) : [],
+  upcoming: r.acf.upcoming ?? false,
+}));
+
+const releases = allReleases.filter((r: any) => !r.upcoming);
+const upcoming = allReleases.filter((r: any) => r.upcoming);
 ---
 
 <Layout title="Label">
@@ -74,17 +63,17 @@ const upcoming = [
                 <div class="meta-columns">
 
                   <div class="meta-fields">
-                    <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>
-                    <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>
-                    <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{release.date}</span></div>
-                    <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease ?? "#"} class="meta-link">Download</a></div>
+                    {release.title && <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>}
+                    {release.format && <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>}
+                    {release.date && <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{release.date}</span></div>}
+                    {release.pressRelease && <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease} class="meta-link">Download</a></div>}
                     {release.artistBiography && <a href={release.artistBiography} class="meta-link">Artist Biography download</a>}
-                    <div class="meta-row"><span class="meta-label">Artwork:</span> <span class="meta-value">{release.artwork}</span></div>
-                    <div class="meta-row"><span class="meta-label">Producer:</span> <span class="meta-value">{release.producer}</span></div>
-                    <div class="meta-row"><span class="meta-label">Photo:</span> <span class="meta-value">{release.photo}</span></div>
-                    <div class="meta-row"><span class="meta-label">Mixing:</span> <span class="meta-value">{release.mixing}</span></div>
-                    <div class="meta-row"><span class="meta-label">Studio:</span> <span class="meta-value">{release.studio}</span></div>
-                    <div class="meta-row"><span class="meta-label">Mastering:</span> <span class="meta-value">{release.mastering}</span></div>
+                    {release.artwork && <div class="meta-row"><span class="meta-label">Artwork:</span> <span class="meta-value">{release.artwork}</span></div>}
+                    {release.producer && <div class="meta-row"><span class="meta-label">Producer:</span> <span class="meta-value">{release.producer}</span></div>}
+                    {release.photo && <div class="meta-row"><span class="meta-label">Photo:</span> <span class="meta-value">{release.photo}</span></div>}
+                    {release.mixing && <div class="meta-row"><span class="meta-label">Mixing:</span> <span class="meta-value">{release.mixing}</span></div>}
+                    {release.studio && <div class="meta-row"><span class="meta-label">Studio:</span> <span class="meta-value">{release.studio}</span></div>}
+                    {release.mastering && <div class="meta-row"><span class="meta-label">Mastering:</span> <span class="meta-value">{release.mastering}</span></div>}
                     {release.pressPack && <a href={release.pressPack} class="meta-link">Press Pack Download</a>}
                   </div>
 

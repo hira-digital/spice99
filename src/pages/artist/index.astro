@@ -1,32 +1,17 @@
 ---
 import Layout from '../../layouts/layout.astro'
 
-const artists = [
-  {
-    id: "yikes",
-    name: "YIKES",
-    image: "/images/artists/nitefish.png",
-    bandcamp: "#",
-    spotify: "#",
-    instagram: "#",
-  },
-  {
-    id: "artist-2",
-    name: "ARTIST XXXXXX",
-    image: null,
-    bandcamp: "#",
-    spotify: "#",
-    instagram: "#",
-  },
-  {
-    id: "artist-3",
-    name: "ARTIST",
-    image: null,
-    bandcamp: "#",
-    spotify: "#",
-    instagram: "#",
-  },
-];
+const res = await fetch('http://spice99.local/wp-json/wp/v2/artists?acf_format=standard&per_page=100');
+const data = await res.json();
+
+const artists = data.map((artist: any) => ({
+  id: artist.slug,
+  name: artist.title.rendered,
+  image: artist.acf.photo?.[0]?.url ?? null,
+  bandcamp: artist.acf.bandcamp ?? null,
+  spotify: artist.acf.spotify ?? null,
+  instagram: artist.acf.instagram ?? null,
+}));
 ---
 
 <Layout title="Artist">

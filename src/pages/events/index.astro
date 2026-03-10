@@ -1,63 +1,43 @@
 ---
 import Layout from '../../layouts/layout.astro'
 
-// Placeholder-data tills WordPress är kopplat
-const eventsByDate = [
-  {
-    date: "01/04/26",
-    events: [
-      {
-        id: "nitefish-release",
-        time: "22:00",
-        name: "NITEFISH RELEASE PARTY",
-        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
-        image: "/images/artists/nitefish.png",
-        link: "#",
-        instagram: "#",
-        bandcamp: "#",
-        spotify: "#",
-      },
-      {
-        id: "kollektivet-x",
-        time: "00:00",
-        name: "KOLLEKTIVET X",
-        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
-        image: null,
-        link: null,
-        instagram: "#",
-        bandcamp: "#",
-        spotify: "#",
-      },
-    ],
-  },
-  {
-    date: "30/03/26",
-    events: [
-      {
-        id: "event-x-1",
-        time: "00:00",
-        name: "EVENT X",
-        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
-        image: null,
-        link: null,
-        instagram: null,
-        bandcamp: null,
-        spotify: null,
-      },
-      {
-        id: "event-x-2",
-        time: "01:30",
-        name: "EVENT X",
-        description: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip",
-        image: null,
-        link: null,
-        instagram: null,
-        bandcamp: null,
-        spotify: null,
-      },
-    ],
-  },
-];
+const res = await fetch('http://spice99.local/wp-json/wp/v2/events?acf_format=standard&per_page=100');
+const data = await res.json();
+
+const events = data.map((event: any) => ({
+  id: event.slug,
+  name: event.title.rendered,
+  date: event.acf.date ?? null,
+  time: event.acf.time ?? null,
+  description: event.acf.description ?? null,
+  image: event.acf.image?.url ?? null,
+  link: event.acf.link ?? null,
+  instagram: event.acf.instagram ?? null,
+  bandcamp: event.acf.bandcamp ?? null,
+  spotify: event.acf.spotify ?? null,
+}));
+
+// Formatera datum från YYYYMMDD till DD/MM/YY
+const formatDate = (raw: string) => {
+  if (!raw || raw.length !== 8) return raw;
+  return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(2, 4)}`;
+};
+
+// Sortera på ACF-datum (YYYYMMDD) stigande
+events.sort((a: any, b: any) => (a.date ?? '').localeCompare(b.date ?? ''));
+
+// Gruppera per datum
+const grouped = events.reduce((acc: any, event: any) => {
+  const key = event.date ?? 'Unknown';
+  if (!acc[key]) acc[key] = [];
+  acc[key].push(event);
+  return acc;
+}, {});
+
+const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any]) => ({
+  date: formatDate(date),
+  events,
+}));
 ---
 
 <Layout title="Events">
@@ -76,7 +56,9 @@ const eventsByDate = [
               <span class="event-time">{event.time}</span>
 
               <div class="event-content">
-                <h2 class="event-name">{event.name}</h2>
+                <a href={`/events/${event.id}`} class="event-name-link">
+                  <h2 class="event-name">{event.name}</h2>
+                </a>
                 <p class="event-description">{event.description}</p>
                 <div class="event-icons">
                   {event.link && <a href={event.link} class="event-link">Link</a>}
@@ -202,6 +184,14 @@ const eventsByDate = [
     .event-content {
       padding: 20px 24px 20px 0;
     }
+  }
+
+  .event-name-link {
+    text-decoration: none;
+  }
+
+  .event-name-link:hover .event-name {
+    color: #ed1c24;
   }
 
   .event-name {

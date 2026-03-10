@@ -1,34 +1,29 @@
 ---
 import Layout from '../../layouts/layout.astro'
 
-export function getStaticPaths() {
-  return [
-    { params: { slug: "yikes" } },
-    { params: { slug: "artist-2" } },
-    { params: { slug: "artist-3" } },
-  ];
+export async function getStaticPaths() {
+  const res = await fetch('http://spice99.local/wp-json/wp/v2/artists?acf_format=standard&per_page=100');
+  const data = await res.json();
+
+  return data.map((artist: any) => ({
+    params: { slug: artist.slug },
+    props: { artist },
+  }));
 }
 
-const { slug } = Astro.params;
+const { artist: raw } = Astro.props;
 
-// Placeholder-data tills WordPress är kopplat
 const artist = {
-  name: "YIKES",
-  realName: "Zacharias Zachrisson",
-  biography: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent",
-  discography: "Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent",
-  webpage: "#",
-  wiki: "#",
-  buyDigital: "#",
-  merch: "#",
-  instagram: "#",
-  bandcamp: "#",
-  spotify: "#",
-  images: [
-    "/images/artists/nitefish.png",
-    "/images/releases/yikes.png",
-    "/images/home/events.png",
-  ],
+  name: raw.title.rendered,
+  realName: raw.acf.real_name ?? null,
+  biography: raw.acf.biography ?? null,
+  discography: raw.acf.discography ?? null,
+  webpage: raw.acf.webpage ?? null,
+  wiki: raw.acf.wiki ?? null,
+  instagram: raw.acf.instagram ?? null,
+  bandcamp: raw.acf.bandcamp ?? null,
+  spotify: raw.acf.spotify ?? null,
+  images: (raw.acf.photo ?? []).map((img: any) => img.url),
 };
 ---
 
