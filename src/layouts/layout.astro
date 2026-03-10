@@ -6,7 +6,7 @@ import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import SEO from '../components/SEO.astro'
 
-const { title, wpUrl } = Astro.props
+const { title, yoastHead } = Astro.props
 ---
 
 <html lang="sv">
@@ -18,7 +18,7 @@ const { title, wpUrl } = Astro.props
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
     <title>{title} — Spice Recordings</title>
-    {wpUrl && <SEO wpUrl={wpUrl} />}
+    {yoastHead && <SEO yoastHead={yoastHead} />}
   </head>
   <body class="bg-black text-white">
     <Ticker />

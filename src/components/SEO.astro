@@ -1,21 +1,9 @@
 ---
 interface Props {
-  wpUrl: string;
+  yoastHead: string;
 }
 
-const { wpUrl } = Astro.props;
-
-const siteUrl = 'http://spice99.local';
-
-let head = '';
-
-try {
-  const res = await fetch(`${siteUrl}/wp-json/yoast/v1/get_head?url=${encodeURIComponent(wpUrl)}`);
-  const data = await res.json();
-  head = data.html ?? '';
-} catch (e) {
-  // Yoast ej tillgänglig — ingen SEO-data
-}
+const { yoastHead } = Astro.props;
 ---
 
-<Fragment set:html={head} />
+{yoastHead && <Fragment set:html={yoastHead} />}
