@@ -30,5 +30,30 @@ const { title, yoastHead } = Astro.props
       </div>
       <Footer />
     </div>
+    <script>
+      document.querySelectorAll<HTMLElement>('body *:not(script):not(style)').forEach((el) => {
+        el.childNodes.forEach((node) => {
+          if (node.nodeType !== Node.TEXT_NODE) return;
+          const text = node.textContent ?? '';
+          if (!text.includes('@')) return;
+
+          const parts = text.split(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g);
+          if (parts.length === 1) return;
+
+          const frag = document.createDocumentFragment();
+          parts.forEach((part) => {
+            if (/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(part)) {
+              const a = document.createElement('a');
+              a.href = `mailto:${part}`;
+              a.textContent = part;
+              frag.appendChild(a);
+            } else {
+              frag.appendChild(document.createTextNode(part));
+            }
+          });
+          node.replaceWith(frag);
+        });
+      });
+    </script>
   </body>
 </html>

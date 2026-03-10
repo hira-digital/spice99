@@ -1,4 +1,5 @@
 ---
+import ProtectedEmail from './ProtectedEmail.astro';
 ---
 
 <footer>
@@ -8,7 +9,7 @@
       <img src="/images/logos/s99-emblem.png" alt="S99" class="footer-logo" />
       <div class="footer-text">
         <span>SPICE RECORDINGS</span>
-        <span>spice99@gmail.com</span>
+        <ProtectedEmail user="spice99" domain="gmail.com" />
         <span>Götgatan 99, 116 62</span>
         <a href="/privacy-policy" class="privacy-link">Privacy Policy</a>
       </div>

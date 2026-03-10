@@ -1,0 +1,22 @@
+---
+interface Props {
+  user: string;
+  domain: string;
+}
+const { user, domain } = Astro.props;
+const encoded = Buffer.from(`${user}@${domain}`).toString('base64');
+---
+
+<span class="protected-email" data-e={encoded}></span>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.protected-email').forEach((el) => {
+    const encoded = el.dataset.e;
+    if (!encoded) return;
+    const email = atob(encoded);
+    const a = document.createElement('a');
+    a.href = `mailto:${email}`;
+    a.textContent = email;
+    el.appendChild(a);
+  });
+</script>
