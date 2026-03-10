@@ -30,8 +30,9 @@ const variants = product.variants.edges.map(({ node }: any) => ({
 }));
 
 const firstVariant = variants[0];
-const currencySymbol = firstVariant?.currency === 'EUR' ? '€' : firstVariant?.currency;
-const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
+const allSoldOut = variants.every(v => !v.available);
+
+const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
 ---
 
 <Layout title={product.title}>
@@ -50,7 +51,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
           <div class="description" set:html={product.descriptionHtml} />
         )}
 
-        {variants.length > 1 && (
+        {variants.length > 1 && !allSoldOut && (
           <select class="variant-select" id="variant-select">
             <option value="" disabled selected>Select your size</option>
             {variants.map((v) => (
@@ -61,42 +62,36 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
           </select>
         )}
 
-        <div class="cart-row" id="cart-row">
+        <div class="cart-row">
           <button
             class="add-to-cart-btn"
             id="add-to-cart"
             data-variant={variants.length === 1 ? firstVariant?.id : ''}
-            disabled={variants.length === 1 && !firstVariant?.available}
+            style={allSoldOut ? 'display:none' : ''}
           >
             Add to cart
           </button>
+          <button
+            class="sold-out-btn"
+            id="sold-out-btn"
+            disabled
+            style={allSoldOut ? '' : 'display:none'}
+          >
+            Sold out
+          </button>
           <span class="product-price">{priceStr}</span>
         </div>
-
-        <form
-          class="notify-form"
-          id="notify-form"
-          name="notify-stock"
-          method="POST"
-          data-netlify="true"
-          hidden
-        >
-          <input type="hidden" name="form-name" value="notify-stock" />
-          <input type="hidden" name="product" value={product.title} />
-          <input type="hidden" name="variant" id="notify-variant-name" value="" />
-          <p class="notify-label">Notify me when available</p>
-          <div class="notify-row">
-            <input type="email" name="email" class="notify-email" placeholder="Your email" required />
-            <button type="submit" class="notify-btn">Send</button>
-          </div>
-          <p class="notify-success" id="notify-success" hidden>Thanks! We'll let you know.</p>
-        </form>
 
       </div>
 
       <!-- Höger: bildspel -->
       <div class="slideshow" data-slideshow>
-        <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+        <span
+          class="sold-out-tag"
+          id="sold-out-tag"
+          style={allSoldOut ? '' : 'display:none'}
+        >SOLD OUT</span>
+        <button class="nav-btn nav-prev" aria-label="Föregående" style={images.length <= 1 ? 'display:none' : ''}>&lt;</button>
         {images.map((img, i) => (
           <img
             src={img.url}
@@ -107,7 +102,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
           />
         ))}
         {images.length === 0 && <div class="image-placeholder"></div>}
-        <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+        <button class="nav-btn nav-next" aria-label="Nästa" style={images.length <= 1 ? 'display:none' : ''}>&gt;</button>
       </div>
 
     </div>
@@ -128,53 +123,34 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
     }
   }
 
-  // Variant-select
-  const select      = document.getElementById('variant-select') as HTMLSelectElement;
-  const btn         = document.getElementById('add-to-cart') as HTMLButtonElement;
-  const cartRow     = document.getElementById('cart-row') as HTMLDivElement;
-  const notifyForm  = document.getElementById('notify-form') as HTMLFormElement;
-  const notifyVariantName = document.getElementById('notify-variant-name') as HTMLInputElement;
-  const notifySuccess = document.getElementById('notify-success') as HTMLParagraphElement;
+  const select       = document.getElementById('variant-select') as HTMLSelectElement;
+  const addBtn       = document.getElementById('add-to-cart') as HTMLButtonElement;
+  const soldOutBtn   = document.getElementById('sold-out-btn') as HTMLButtonElement;
+  const soldOutTag   = document.getElementById('sold-out-tag') as HTMLElement;
 
-  function applyVariantState(variantId: string, available: boolean, variantTitle: string) {
-    btn.dataset.variant = variantId;
-    if (available) {
-      cartRow.hidden = false;
-      notifyForm.hidden = true;
-    } else {
-      cartRow.hidden = true;
-      notifyForm.hidden = false;
-      if (notifyVariantName) notifyVariantName.value = variantTitle;
-    }
+  function setAvailable(variantId: string, available: boolean) {
+    addBtn.dataset.variant = variantId;
+    addBtn.style.display   = available ? '' : 'none';
+    soldOutBtn.style.display = available ? 'none' : '';
+    if (soldOutTag) soldOutTag.style.display = available ? 'none' : '';
   }
 
   select?.addEventListener('change', () => {
     const opt = select.options[select.selectedIndex];
-    const available = opt.dataset.available === 'true';
-    applyVariantState(select.value, available, opt.text.replace(' — Sold out', '').trim());
+    setAvailable(select.value, opt.dataset.available === 'true');
   });
 
-  // Add to cart
-  btn?.addEventListener('click', () => {
-    if (!btn.dataset.variant) return;
+  addBtn?.addEventListener('click', () => {
+    if (!addBtn.dataset.variant) return;
     document.dispatchEvent(new CustomEvent('cart:add', {
-      detail: { variantId: btn.dataset.variant },
+      detail: { variantId: addBtn.dataset.variant },
     }));
-  });
-
-  // Notify form — prevent default, show success message
-  notifyForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const formData = new FormData(notifyForm);
-    await fetch('/', { method: 'POST', body: new URLSearchParams(formData as any) });
-    notifyForm.querySelector('.notify-row')!.setAttribute('hidden', '');
-    notifySuccess!.hidden = false;
   });
 </script>
 
 <style>
   .main {
-    padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 120px);
+    padding: clamp(16px, 3vw, 40px) 0 clamp(60px, 8vw, 120px);
   }
 
   .product-layout {
@@ -204,7 +180,9 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
 
   .title-box {
     background-color: #727373;
-    display: inline-block;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 4px;
     padding: 10px 16px;
   }
 
@@ -217,6 +195,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
     line-height: 1.2;
   }
 
+
   .description {
     font-family: "Space Mono", monospace;
     font-size: 13px;
@@ -227,22 +206,6 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
   .description :global(p) { margin: 0 0 10px; }
   .description :global(a) { color: #ed1c24; }
 
-  .meta-fields {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .meta-row {
-    font-family: "Space Mono", monospace;
-    font-size: 13px;
-    line-height: 1.5;
-  }
-
-  .meta-label {
-    color: #ed1c24;
-    font-weight: 700;
-  }
 
   .variant-select {
     font-family: "Space Mono", monospace;
@@ -281,65 +244,36 @@ const priceStr = `${firstVariant?.price.toFixed(2)} ${firstVariant?.currency}`;
     color: #000000;
   }
 
+  .sold-out-btn {
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 18px;
+    background-color: #3a3a3a;
+    color: #727373;
+    border: none;
+    padding: 10px 20px;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
   .product-price {
     font-family: "Space Mono", monospace;
     font-size: 16px;
     color: #ffffff;
   }
 
-  .notify-form {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .notify-label {
-    font-family: "Space Mono", monospace;
-    font-size: 13px;
-    font-weight: 700;
-    color: #ed1c24;
-    margin: 0;
-  }
-
-  .notify-row {
-    display: flex;
-    gap: 0;
-  }
-
-  .notify-email {
-    font-family: "Space Mono", monospace;
-    font-size: 13px;
-    background-color: #000000;
-    color: #ffffff;
-    border: 1px solid #727373;
-    border-right: none;
-    padding: 10px 12px;
-    flex: 1;
-    outline: none;
-  }
-
-  .notify-email:focus { border-color: #ed1c24; }
-
-  .notify-btn {
-    font-family: "Space Mono", monospace;
-    font-size: 13px;
-    font-weight: 700;
+  .sold-out-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
     background-color: #727373;
-    color: #ffffff;
-    border: none;
-    padding: 10px 16px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.15s;
-  }
-
-  .notify-btn:hover { background-color: #ed1c24; }
-
-  .notify-success {
+    color: #000000;
     font-family: "Space Mono", monospace;
-    font-size: 13px;
-    color: #c7c7c6;
-    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 8px 16px;
+    pointer-events: none;
   }
 
   /* Bildspel */

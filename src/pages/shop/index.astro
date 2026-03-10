@@ -33,8 +33,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
     <ul class="product-grid" id="product-grid">
       {products.map((p) => {
-        const curr = p.currency === 'EUR' ? '€' : p.currency;
-        const priceStr = `${curr}${p.price.toFixed(2)}`;
+        const priceStr = `${p.price.toFixed(2)} EUR`;
         return (
           <li class="product-item" data-title={p.title.toLowerCase()}>
             <a href={`/shop/${p.handle}`} class="product-card">
@@ -85,7 +84,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
 <style>
   .main {
-    padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 120px);
+    padding: clamp(16px, 3vw, 40px) 0 clamp(60px, 8vw, 120px);
   }
 
   .shop-header {
@@ -181,16 +180,16 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
   .sold-out-tag {
     position: absolute;
-    top: 10px;
-    left: 10px;
+    top: 12px;
+    right: 12px;
     z-index: 2;
     background-color: #727373;
     color: #000000;
     font-family: "Space Mono", monospace;
-    font-size: 10px;
+    font-size: 18px;
     font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 3px 7px;
+    letter-spacing: 0.1em;
+    padding: 8px 16px;
     pointer-events: none;
   }
 

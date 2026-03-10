@@ -3,10 +3,6 @@ const store = import.meta.env.PUBLIC_SHOPIFY_STORE;
 const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
 ---
 
-<button id="cart-float-btn" class="cart-float-btn" hidden aria-label="Öppna kundvagn">
-  Cart(<span id="cart-float-count">0</span>)
-</button>
-
 <div id="cart-overlay" class="cart-overlay" hidden></div>
 
 <div id="cart-panel" class="cart-panel" aria-hidden="true">
@@ -246,11 +242,9 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
 <style is:global>
   /* ── Float button ── */
   .cart-float-btn {
-    position: fixed;
-    top: 160px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 99;
+    position: relative;
+    display: block;
+    margin-left: auto;
     font-family: "Dirty Bleed Display", serif;
     font-size: 18px;
     background-color: #727373;

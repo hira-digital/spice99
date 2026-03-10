@@ -25,6 +25,11 @@ const { title, yoastHead } = Astro.props
     <Ticker />
     <LogoBand />
     <Nav />
+    <div class="cart-bar">
+      <button id="cart-float-btn" class="cart-float-btn" hidden aria-label="Öppna kundvagn">
+        Cart(<span id="cart-float-count">0</span>)
+      </button>
+    </div>
     <div class="page-wrap">
       <div class="content-wrapper">
         <slot />
