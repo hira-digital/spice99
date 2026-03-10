@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro'
 import SEO from '../components/SEO.astro'
 
 const { title, yoastHead } = Astro.props
+const comingSoon = import.meta.env.PUBLIC_COMING_SOON === 'true'
 ---
 
 <html lang="sv">
@@ -19,6 +20,7 @@ const { title, yoastHead } = Astro.props
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
     <title>{title} — Spice Recordings</title>
     {yoastHead && <SEO yoastHead={yoastHead} />}
+    {comingSoon && <meta http-equiv="refresh" content="0;url=/" />}
   </head>
   <body class="bg-black text-white">
     <Ticker />
