@@ -1,0 +1,21 @@
+---
+interface Props {
+  wpUrl: string;
+}
+
+const { wpUrl } = Astro.props;
+
+const siteUrl = 'http://spice99.local';
+
+let head = '';
+
+try {
+  const res = await fetch(`${siteUrl}/wp-json/yoast/v1/get_head?url=${encodeURIComponent(wpUrl)}`);
+  const data = await res.json();
+  head = data.html ?? '';
+} catch (e) {
+  // Yoast ej tillgänglig — ingen SEO-data
+}
+---
+
+<Fragment set:html={head} />
