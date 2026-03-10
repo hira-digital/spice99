@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/layout.astro'
 
-const res = await fetch('http://spice99.local/wp-json/wp/v2/releases?acf_format=standard&per_page=100');
+const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
 const data = await res.json();
 
 const allReleases = data.map((r: any) => ({
