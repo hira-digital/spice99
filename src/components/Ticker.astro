@@ -50,18 +50,11 @@ const repeat = 12;
 <script>
   import { gsap } from "gsap";
 
-  window.addEventListener("load", () => {
-    const track = document.querySelector<HTMLElement>(".ticker-track");
-    const firstSet = document.querySelector<HTMLElement>(".ticker-set");
-    if (!track || !firstSet) return;
-
+  const track = document.querySelector<HTMLElement>(".ticker-track");
+  const firstSet = document.querySelector<HTMLElement>(".ticker-set");
+  if (track && firstSet) {
     const setWidth = firstSet.offsetWidth;
     const duration = window.matchMedia("(min-width: 700px)").matches ? 120 : 30;
-
-    gsap.fromTo(
-      track,
-      { x: 0 },
-      { x: -setWidth, duration, ease: "none", repeat: -1 }
-    );
-  });
+    gsap.fromTo(track, { x: 0 }, { x: -setWidth, duration, ease: "none", repeat: -1 });
+  }
 </script>

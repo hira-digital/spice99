@@ -3,6 +3,7 @@ import Layout from '../../layouts/layout.astro'
 
 export async function getStaticPaths() {
   const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
+  if (!res.ok) throw new Error(`Failed to fetch artists: ${res.status}`);
   const data = await res.json();
 
   return data.map((artist: any) => ({
@@ -39,7 +40,7 @@ const artist = {
           <h1 class="artist-name">{artist.name}</h1>
         </div>
 
-        <p class="real-name">{artist.realName}</p>
+        {artist.realName && <p class="real-name">{artist.realName}</p>}
 
         <div class="section">
           <span class="section-label">Biography:</span>
@@ -55,13 +56,11 @@ const artist = {
           <div class="artist-links">
             {artist.webpage && <a href={artist.webpage} class="artist-link">Artist's webpage</a>}
             {artist.wiki && <a href={artist.wiki} class="artist-link">Wiki</a>}
-            {artist.buyDigital && <a href={artist.buyDigital} class="artist-link">Buy Digital</a>}
-            {artist.merch && <a href={artist.merch} class="artist-link">Merch</a>}
           </div>
           <div class="social-icons">
-            {artist.instagram && <a href={artist.instagram}><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
-            {artist.bandcamp && <a href={artist.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
-            {artist.spotify && <a href={artist.spotify}><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
+            {artist.instagram && <a href={artist.instagram} target="_blank" rel="noopener noreferrer"><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
+            {artist.bandcamp && <a href={artist.bandcamp} target="_blank" rel="noopener noreferrer"><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
+            {artist.spotify && <a href={artist.spotify} target="_blank" rel="noopener noreferrer"><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
           </div>
         </div>
 

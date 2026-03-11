@@ -14,32 +14,6 @@ export async function shopifyFetch(query: string, variables: Record<string, any>
   return res.json();
 }
 
-export const COLLECTION_QUERY = `
-  query GetCollection($handle: String!) {
-    collection(handle: $handle) {
-      products(first: 50) {
-        edges {
-          node {
-            id
-            title
-            handle
-            priceRange {
-              minVariantPrice {
-                amount
-                currencyCode
-              }
-            }
-            featuredImage {
-              url
-              altText
-            }
-          }
-        }
-      }
-    }
-  }
-`;
-
 export const ALL_PRODUCTS_QUERY = `
   query {
     products(first: 50) {

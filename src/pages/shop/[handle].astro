@@ -52,6 +52,8 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
         )}
 
         {variants.length > 1 && !allSoldOut && (
+          <>
+          <label for="variant-select" class="sr-only">Select size</label>
           <select class="variant-select" id="variant-select">
             <option value="" disabled selected>Select your size</option>
             {variants.map((v) => (
@@ -60,6 +62,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
               </option>
             ))}
           </select>
+          </>
         )}
 
         <div class="product-price-row">

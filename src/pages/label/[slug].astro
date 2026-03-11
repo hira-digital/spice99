@@ -3,6 +3,7 @@ import Layout from '../../layouts/layout.astro'
 
 export async function getStaticPaths() {
   const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
+  if (!res.ok) throw new Error(`Failed to fetch releases: ${res.status}`);
   const data = await res.json();
 
   return data.map((r: any) => ({

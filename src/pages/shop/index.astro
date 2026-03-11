@@ -24,6 +24,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     </div>
 
     <div id="search-box" class="search-box" hidden>
+      <label for="search-input" class="sr-only">Search products</label>
       <input type="text" id="search-input" class="search-input" placeholder="Search..." />
     </div>
 
@@ -96,7 +97,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     font-family: "Space Mono", monospace;
     font-size: 32px;
     line-height: 36px;
-    font-weight: 500;
+    font-weight: 700;
     color: #ed1c24;
     background: none;
     border: none;
@@ -124,10 +125,13 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     padding: 8px 12px;
     width: 100%;
     max-width: 400px;
-    outline: none;
   }
 
-  .search-input:focus { border-color: #ed1c24; }
+  .search-input:focus {
+    border-color: #ed1c24;
+    outline: 2px solid #ed1c24;
+    outline-offset: 0;
+  }
 
   .empty {
     font-family: "Space Mono", monospace;

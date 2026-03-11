@@ -10,7 +10,7 @@ const links = [
 ];
 ---
 
-<nav>
+<nav aria-label="Main navigation">
   <ul>
     {links.map(({ label, href }) => {
       const active = path === href || (href !== "/" && path.startsWith(href));

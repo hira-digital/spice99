@@ -9,7 +9,10 @@ import SEO from '../components/SEO.astro'
 import Cart from '../components/Cart.astro'
 import thornecrown from '../assets/images/logos/thornecrown.png'
 
-const { title, yoastHead } = Astro.props
+const { title, description, yoastHead } = Astro.props
+const siteName = 'Spice Recordings'
+const fullTitle = `${title} — ${siteName}`
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
 
 <html lang="sv">
@@ -20,7 +23,19 @@ const { title, yoastHead } = Astro.props
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-    <title>{title} — Spice Recordings</title>
+    <title>{fullTitle}</title>
+    {!yoastHead && (
+      <>
+        {description && <meta name="description" content={description} />}
+        <link rel="canonical" href={canonicalURL} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:url" content={canonicalURL} />
+        <meta property="og:type" content="website" />
+        {description && <meta property="og:description" content={description} />}
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     {yoastHead && <SEO yoastHead={yoastHead} />}
   </head>
   <body class="bg-black text-white">
@@ -33,7 +48,7 @@ const { title, yoastHead } = Astro.props
       </button>
     </div>
     <div class="page-wrap">
-      <Image src={thornecrown} alt="" class="bg-pattern" aria-hidden="true" loading="eager" />
+      <Image src={thornecrown} alt="" class="bg-pattern" aria-hidden="true" loading="eager" fetchpriority="high" />
       <div class="content-wrapper">
         <slot />
       </div>

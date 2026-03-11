@@ -2,6 +2,7 @@
 import Layout from '../../layouts/layout.astro'
 
 const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
+if (!res.ok) throw new Error(`Failed to fetch events: ${res.status}`);
 const data = await res.json();
 
 const events = data.map((event: any) => ({
@@ -44,8 +45,9 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
 }));
 ---
 
-<Layout title="Events">
+<Layout title="Events" description="Upcoming events at Spice Recordings — Götgatan 99, Stockholm. Club nights, live acts, and more.">
   <main class="main">
+    <h1 class="sr-only">Events</h1>
 
     {eventsByDate.map((group) => (
       <section class="date-group">
@@ -64,9 +66,9 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
                 <p class="event-description">{event.description}</p>
                 <div class="event-icons">
                   {event.link && <a href={event.link} class="event-link">Link</a>}
-                  {event.instagram && <a href={event.instagram}><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
-                  {event.bandcamp && <a href={event.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
-                  {event.spotify && <a href={event.spotify}><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
+                  {event.instagram && <a href={event.instagram} target="_blank" rel="noopener noreferrer"><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
+                  {event.bandcamp && <a href={event.bandcamp} target="_blank" rel="noopener noreferrer"><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
+                  {event.spotify && <a href={event.spotify} target="_blank" rel="noopener noreferrer"><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
                 </div>
               </div>
 

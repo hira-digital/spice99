@@ -2,6 +2,7 @@
 import Layout from '../../layouts/layout.astro'
 
 const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
+if (!res.ok) throw new Error(`Failed to fetch releases: ${res.status}`);
 const data = await res.json();
 
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, ''); // YYYYMMDD
@@ -39,7 +40,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
 <Layout title="Label">
   <main class="main">
 
-    <span class="year">2026</span>
+    <span class="year">{new Date().getFullYear()}</span>
 
     <ul class="release-list">
       {releases.map((release) => (
@@ -125,7 +126,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
       ))}
     </ul>
 
-    <span class="upcoming-header">Upcoming releases</span>
+    <h2 class="upcoming-header">Upcoming releases</h2>
 
     <ul class="release-list">
       {upcoming.map((release) => (
