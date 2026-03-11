@@ -1,11 +1,13 @@
 ---
 import '../styles/global.css'
+import { Image } from 'astro:assets'
 import Ticker from '../components/Ticker.astro'
 import LogoBand from '../components/LogoBand.astro'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import SEO from '../components/SEO.astro'
 import Cart from '../components/Cart.astro'
+import thornecrown from '../assets/images/logos/thornecrown.png'
 
 const { title, yoastHead } = Astro.props
 ---
@@ -31,7 +33,7 @@ const { title, yoastHead } = Astro.props
       </button>
     </div>
     <div class="page-wrap">
-      <img src="/images/logos/thornecrown.png" alt="" class="bg-pattern" aria-hidden="true" />
+      <Image src={thornecrown} alt="" class="bg-pattern" aria-hidden="true" loading="eager" />
       <div class="content-wrapper">
         <slot />
       </div>

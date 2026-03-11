@@ -1,5 +1,9 @@
 ---
 import Layout from '../layouts/layout.astro'
+import { Image } from 'astro:assets'
+import imgMerch from '../assets/images/home/merch.png'
+import imgReleases from '../assets/images/home/releases.png'
+import imgEvents from '../assets/images/home/events.png'
 ---
 
 <Layout title="Start">
@@ -10,21 +14,21 @@ import Layout from '../layouts/layout.astro'
 
       <a href="/shop" class="column">
         <div class="column-image-wrap">
-          <img src="/images/home/merch.png" alt="Merch" class="column-image" />
+          <Image src={imgMerch} alt="Merch" class="column-image" />
         </div>
         <span class="column-label">MERCH</span>
       </a>
 
       <a href="/label" class="column">
         <div class="column-image-wrap">
-          <img src="/images/home/releases.png" alt="Releases" class="column-image" />
+          <Image src={imgReleases} alt="Releases" class="column-image" />
         </div>
         <span class="column-label">RELEASES</span>
       </a>
 
       <a href="/events" class="column">
         <div class="column-image-wrap">
-          <img src="/images/home/events.png" alt="Events" class="column-image" />
+          <Image src={imgEvents} alt="Events" class="column-image" />
         </div>
         <span class="column-label">EVENTS</span>
       </a>

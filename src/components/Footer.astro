@@ -1,12 +1,14 @@
 ---
 import ProtectedEmail from './ProtectedEmail.astro';
+import { Image } from 'astro:assets';
+import s99emblem from '../assets/images/logos/s99-emblem.png';
 ---
 
 <footer>
   <div class="footer-inner">
     <span class="rights">All rights reserved</span>
     <div class="footer-bottom">
-      <img src="/images/logos/s99-emblem.png" alt="S99" class="footer-logo" />
+      <Image src={s99emblem} alt="S99 emblem" class="footer-logo" />
       <div class="footer-text">
         <span>SPICE RECORDINGS</span>
         <ProtectedEmail user="spice99" domain="gmail.com" />

@@ -52,6 +52,7 @@ body {
   opacity: 0.3;
   pointer-events: none;
   z-index: 0;
+  transform: translate(40%, 40%);
 }
 
 @theme {
