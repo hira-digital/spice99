@@ -78,6 +78,52 @@ body {
   }
 }
 
+/* Page main */
+.main {
+  padding: clamp(24px, 5vw, 80px) 0 clamp(80px, 17vw, 250px);
+}
+
+/* Text link */
+.text-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.text-link:hover {
+  color: #ed1c24;
+}
+
+/* Primary button */
+.primary-btn {
+  font-family: "Space Mono", monospace;
+  font-weight: 700;
+  font-size: clamp(18px, 3vw, 32px);
+  color: #000000;
+  padding: 0 6px;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  background-color: #ed1c24;
+  display: inline-block;
+  border: none;
+  box-sizing: border-box;
+}
+
+.primary-btn:hover {
+  background-color: #000000;
+  color: #ed1c24;
+  border: none;
+}
+
+@media (min-width: 700px) {
+  .primary-btn {
+    border: 3px solid #000000;
+  }
+
+  .primary-btn:hover {
+    border: 3px solid #ed1c24;
+  }
+}
+
 @theme {
   --font-space-mono: "Space Mono", monospace;
   --font-dirty-bleed: "Dirty Bleed Display", serif;

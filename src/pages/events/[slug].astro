@@ -61,17 +61,13 @@ const event = {
     </div>
 
     <section class="back">
-      <a href="/events" class="back-btn">SEE ALL EVENTS</a>
+      <a href="/events" class="primary-btn">SEE ALL EVENTS</a>
     </section>
 
   </main>
 </Layout>
 
 <style>
-  .main {
-    padding: clamp(16px, 3vw, 40px) 0 clamp(60px, 8vw, 120px);
-  }
-
   .date-header {
     background-color: #ed1c24;
     text-align: center;
@@ -229,32 +225,4 @@ const event = {
     padding: 0 clamp(16px, 3vw, 40px);
   }
 
-  .back-btn {
-    font-family: "Space Mono", monospace;
-    font-weight: 700;
-    font-size: clamp(18px, 3vw, 42px);
-    color: #000000;
-    padding: 8px 20px;
-    text-decoration: none;
-    letter-spacing: 0.05em;
-    background-color: #ed1c24;
-    display: block;
-    width: 100%;
-    text-align: center;
-    border: 3px solid #000000;
-    box-sizing: border-box;
-  }
-
-  @media (min-width: 700px) {
-    .back-btn {
-      display: inline-block;
-      width: auto;
-    }
-  }
-
-  .back-btn:hover {
-    background-color: #000000;
-    color: #ed1c24;
-    border: 3px solid #ed1c24;
-  }
 </style>

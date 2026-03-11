@@ -149,7 +149,7 @@ const otherReleases = allReleases
     </ul>
 
     <section class="back">
-      <a href="/label" class="back-btn">SEE ALL RELEASES</a>
+      <a href="/label" class="primary-btn">SEE ALL RELEASES</a>
     </section>
 
   </main>
@@ -183,10 +183,6 @@ const otherReleases = allReleases
 </script>
 
 <style>
-  .main {
-    padding: clamp(16px, 3vw, 40px) 0 clamp(60px, 8vw, 120px);
-  }
-
   .release-list {
     list-style: none;
     margin: 0 0 48px;
@@ -408,32 +404,4 @@ const otherReleases = allReleases
     margin-top: clamp(40px, 8vw, 80px);
   }
 
-  .back-btn {
-    font-family: "Space Mono", monospace;
-    font-weight: 700;
-    font-size: clamp(18px, 3vw, 42px);
-    color: #000000;
-    padding: 8px 20px;
-    text-decoration: none;
-    letter-spacing: 0.05em;
-    background-color: #ed1c24;
-    display: block;
-    width: 100%;
-    text-align: center;
-    border: 3px solid #000000;
-    box-sizing: border-box;
-  }
-
-  @media (min-width: 700px) {
-    .back-btn {
-      display: inline-block;
-      width: auto;
-    }
-  }
-
-  .back-btn:hover {
-    background-color: #000000;
-    color: #ed1c24;
-    border: 3px solid #ed1c24;
-  }
 </style>
