@@ -41,6 +41,8 @@ body {
   max-width: var(--site-width);
   margin: 0 auto;
   flex-grow: 1;
+  position: relative;
+  z-index: 1;
 }
 
 .sr-only {
