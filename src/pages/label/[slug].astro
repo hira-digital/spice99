@@ -1,20 +1,33 @@
 ---
 import Layout from '../../layouts/layout.astro'
+import { mockReleases, mockUpcoming } from '../../data/mockReleases'
+
+const allMock = [...mockReleases, ...mockUpcoming];
 
 export async function getStaticPaths() {
-  const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
-  if (!res.ok) throw new Error(`Failed to fetch releases: ${res.status}`);
-  const data = await res.json();
+  const allMock = [...(await import('../../data/mockReleases')).mockReleases, ...(await import('../../data/mockReleases')).mockUpcoming];
 
-  return data.map((r: any) => ({
-    params: { slug: r.slug },
-    props: { release: r, allReleases: data },
+  let allReleases = allMock;
+
+  try {
+    const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.length > 0) allReleases = data;
+    }
+  } catch {}
+
+  const isWP = allReleases !== allMock;
+
+  return allReleases.map((r: any) => ({
+    params: { slug: isWP ? r.slug : r.id },
+    props: { release: r, isWP },
   }));
 }
 
-const { release: raw, allReleases } = Astro.props;
+const { release: raw, isWP } = Astro.props;
 
-const release = {
+const release = isWP ? {
   artist: raw.acf.artist ?? raw.title.rendered,
   catalog: raw.acf.catalog ?? '',
   title: raw.title.rendered,
@@ -37,16 +50,11 @@ const release = {
   spotify: raw.acf.spotify ?? null,
   tracklist: raw.acf.tracklist ? raw.acf.tracklist.split('\n').filter(Boolean) : [],
   images: (raw.acf.images ?? []).map((img: any) => img.url),
-};
+} : raw;
 
-const otherReleases = allReleases
-  .filter((r: any) => r.slug !== raw.slug)
-  .map((r: any) => ({
-    slug: r.slug,
-    artist: r.acf.artist ?? r.title.rendered,
-    catalog: r.acf.catalog ?? '',
-    image: r.acf.images?.[0]?.url ?? null,
-  }));
+const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+const isUpcoming = release.date > today;
+
 ---
 
 <Layout title={`${release.artist} — Label`} yoastHead={raw.yoast_head}>
@@ -55,9 +63,9 @@ const otherReleases = allReleases
     <!-- Aktiv release-rad -->
     <ul class="release-list">
       <li class="release-item">
-        <div class="release-row active">
-          <span class="release-artist">({release.artist})</span>
-          <span class="release-catalog">({release.catalog})</span>
+        <div class={isUpcoming ? "release-row upcoming" : "release-row active"}>
+          <span class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</span>
+          <span class={isUpcoming ? "release-catalog upcoming-catalog" : "release-catalog"}>({release.catalog})</span>
           <div class="release-thumb">
             {release.images.length > 0
               ? <img src={release.images[0]} alt={release.artist} />
@@ -130,24 +138,6 @@ const otherReleases = allReleases
       </li>
     </ul>
 
-    <!-- Övriga releases -->
-    <ul class="release-list">
-      {otherReleases.map((r) => (
-        <li class="release-item">
-          <a href={`/label/${r.slug}`} class="release-row">
-            <span class="release-artist">({r.artist})</span>
-            <span class="release-catalog">({r.catalog})</span>
-            <div class="release-thumb">
-              {r.image
-                ? <img src={r.image} alt={r.artist} />
-                : <div class="thumb-placeholder"></div>
-              }
-            </div>
-          </a>
-        </li>
-      ))}
-    </ul>
-
     <section class="back">
       <a href="/label" class="primary-btn">SEE ALL RELEASES</a>
     </section>
@@ -209,9 +199,20 @@ const otherReleases = allReleases
     border-bottom-color: var(--color-primary);
   }
 
-  .release-row:hover .release-artist,
+  .release-row.upcoming {
+    border-bottom-color: var(--color-gray-light);
+  }
+
   .release-row.active .release-artist {
     color: var(--color-primary);
+  }
+
+  .upcoming-artist {
+    color: var(--color-gray-light) !important;
+  }
+
+  .upcoming-catalog {
+    color: var(--color-gray-light);
   }
 
   .release-artist {
@@ -224,7 +225,7 @@ const otherReleases = allReleases
   .release-catalog {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: var(--color-primary);
+    color: var(--color-gray-light);
   }
 
   .release-thumb {
@@ -247,8 +248,9 @@ const otherReleases = allReleases
   }
 
   .release-detail {
-    border-bottom: 1px solid var(--color-gray);
+    border-bottom: 1px solid var(--color-gray-light);
   }
+
 
   .detail-inner {
     display: grid;

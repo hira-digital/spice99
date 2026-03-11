@@ -80,7 +80,13 @@ body {
 
 /* Page main */
 .main {
-  padding: clamp(24px, 5vw, 80px) 0 clamp(80px, 17vw, 250px);
+  padding: clamp(24px, 5vw, 80px) 16px clamp(80px, 17vw, 250px);
+}
+
+@media (min-width: 700px) {
+  .main {
+    padding: clamp(24px, 5vw, 80px) 0 clamp(80px, 17vw, 250px);
+  }
 }
 
 /* Text link */

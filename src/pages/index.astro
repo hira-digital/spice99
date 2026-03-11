@@ -80,14 +80,13 @@ try {
     display: grid;
     grid-template-columns: 1fr;
     gap: 40px;
-    padding: 0 clamp(16px, 3vw, 0px);
+    padding: 0;
   }
 
   @media (min-width: 700px) {
     .columns {
       grid-template-columns: repeat(3, 1fr);
       gap: 30px;
-      padding: 0;
     }
   }
 
@@ -137,7 +136,6 @@ try {
     display: flex;
     justify-content: center;
     margin-top: clamp(60px, 14vw, 200px);
-    padding: 0 clamp(16px, 3vw, 0px);
   }
 
 

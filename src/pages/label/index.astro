@@ -141,7 +141,12 @@ try {
           <button class="upcoming-release-row" data-id={release.id} aria-expanded="false">
             <span class="upcoming-release-artist">({release.artist})</span>
             <span class="upcoming-release-catalog">({release.catalog})</span>
-            <div class="upcoming-release-thumb thumb-placeholder"></div>
+            <div class="upcoming-release-thumb">
+              {release.images?.length
+                ? <img src={release.images[0]} alt={release.artist} />
+                : <div class="thumb-placeholder"></div>
+              }
+            </div>
           </button>
           <div class="upcoming-release-detail" id={`detail-${release.id}`} hidden>
             <div class="detail-inner">
@@ -177,11 +182,21 @@ try {
                 </div>
               </div>
 
-              <div class="detail-image-wrap">
+              <div class="detail-image-wrap" data-slideshow={release.id}>
+                <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
                 {release.images?.length
-                  ? <img src={release.images[0]} alt={release.artist} class="detail-image" />
+                  ? release.images.map((src, i) => (
+                      <img
+                        src={src}
+                        alt={release.artist}
+                        class="detail-image"
+                        data-index={i}
+                        style={i === 0 ? "" : "display:none"}
+                      />
+                    ))
                   : <div class="image-placeholder"></div>
                 }
+                <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
               </div>
 
             </div>
@@ -315,6 +330,13 @@ try {
     width: 64px;
     height: 64px;
     justify-self: end;
+  }
+
+  .upcoming-release-thumb img {
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    display: block;
   }
 
   .release-row.active {
