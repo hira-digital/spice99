@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp -r /c/Users/felix/Projects/spice99/public/design /c/Users/felix/Projects/spice99/design && rm -rf /c/Users/felix/Projects/spice99/public/design)"
+    ]
+  }
+}
