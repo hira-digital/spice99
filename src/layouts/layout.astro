@@ -9,20 +9,21 @@ import SEO from '../components/SEO.astro'
 import Cart from '../components/Cart.astro'
 import thornecrown from '../assets/images/logos/thornecrown.png'
 
-const { title, description, yoastHead } = Astro.props
+const { title, description, yoastHead, hideCart } = Astro.props
 const siteName = 'Spice Recordings'
 const fullTitle = `${title} — ${siteName}`
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
 
-<html lang="sv">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" /></noscript>
     <title>{fullTitle}</title>
     {!yoastHead && (
       <>
@@ -42,11 +43,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     <Ticker />
     <LogoBand />
     <Nav />
-    <div class="cart-bar">
-      <button id="cart-float-btn" class="cart-float-btn" hidden aria-label="Open cart">
-        Cart(<span id="cart-float-count">0</span>)
-      </button>
-    </div>
+    {!hideCart && (
+      <div class="cart-bar">
+        <button id="cart-float-btn" class="cart-float-btn" hidden>
+          Cart(<span id="cart-float-count">0</span>)
+        </button>
+      </div>
+    )}
     <div class="page-wrap">
       <Image src={thornecrown} alt="" class="bg-pattern" aria-hidden="true" loading="eager" fetchpriority="high" />
       <div class="content-wrapper">
@@ -65,7 +68,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       });
     </script>
     <script>
-      document.querySelectorAll<HTMLElement>('body *:not(script):not(style)').forEach((el) => {
+      document.querySelectorAll<HTMLElement>('body *:not(script):not(style):not(a)').forEach((el) => {
         el.childNodes.forEach((node) => {
           if (node.nodeType !== Node.TEXT_NODE) return;
           const text = node.textContent ?? '';

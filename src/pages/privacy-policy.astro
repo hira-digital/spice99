@@ -6,7 +6,7 @@ const data = await res.json();
 const page = data[0];
 ---
 
-<Layout title="Privacy Policy" yoastHead={page?.yoast_head}>
+<Layout title="Privacy Policy" yoastHead={page?.yoast_head} hideCart>
   <main class="main">
     <div class="content" set:html={page?.content?.rendered} />
   </main>

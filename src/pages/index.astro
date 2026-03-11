@@ -1,12 +1,28 @@
 ---
 import Layout from '../layouts/layout.astro'
 import { Image } from 'astro:assets'
-import imgMerch from '../assets/images/home/merch.png'
-import imgReleases from '../assets/images/home/releases.png'
-import imgEvents from '../assets/images/home/events.png'
+import imgMerchFallback from '../assets/images/home/merch.png'
+import imgReleasesFallback from '../assets/images/home/releases.png'
+import imgEventsFallback from '../assets/images/home/events.png'
+
+let merchSrc: string | null = null
+let releasesSrc: string | null = null
+let eventsSrc: string | null = null
+let communityUrl: string = '#'
+
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=startpage&acf_format=standard`)
+  if (res.ok) {
+    const [page] = await res.json()
+    merchSrc     = page?.acf?.home_merch_image?.sizes?.large    ?? page?.acf?.home_merch_image?.url    ?? null
+    releasesSrc  = page?.acf?.home_releases_image?.sizes?.large ?? page?.acf?.home_releases_image?.url ?? null
+    eventsSrc    = page?.acf?.home_events_image?.sizes?.large   ?? page?.acf?.home_events_image?.url   ?? null
+    communityUrl = page?.acf?.community_url || '#'
+  }
+} catch {}
 ---
 
-<Layout title="Start">
+<Layout title="Start" description="Spice Recordings — record label and club at Götgatan 99 in Stockholm. Releases, events and merchandise.">
   <main class="main">
 
     <!-- Tre kolumner: Merch, Releases, Events -->
@@ -14,21 +30,30 @@ import imgEvents from '../assets/images/home/events.png'
 
       <a href="/shop" class="column">
         <div class="column-image-wrap">
-          <Image src={imgMerch} alt="Merch" class="column-image" />
+          {merchSrc
+            ? <img src={merchSrc} alt="Merch" class="column-image" loading="eager" fetchpriority="high" />
+            : <Image src={imgMerchFallback} alt="Merch" class="column-image" loading="eager" fetchpriority="high" />
+          }
         </div>
         <span class="column-label">MERCH</span>
       </a>
 
       <a href="/label" class="column">
         <div class="column-image-wrap">
-          <Image src={imgReleases} alt="Releases" class="column-image" />
+          {releasesSrc
+            ? <img src={releasesSrc} alt="Releases" class="column-image" />
+            : <Image src={imgReleasesFallback} alt="Releases" class="column-image" />
+          }
         </div>
         <span class="column-label">RELEASES</span>
       </a>
 
       <a href="/events" class="column">
         <div class="column-image-wrap">
-          <Image src={imgEvents} alt="Events" class="column-image" />
+          {eventsSrc
+            ? <img src={eventsSrc} alt="Events" class="column-image" />
+            : <Image src={imgEventsFallback} alt="Events" class="column-image" />
+          }
         </div>
         <span class="column-label">EVENTS</span>
       </a>
@@ -37,7 +62,7 @@ import imgEvents from '../assets/images/home/events.png'
 
     <!-- JOIN THE COMMUNITY -->
     <section class="community">
-      <a href="#" class="community-btn">JOIN THE COMMUNITY</a>
+      <a href={communityUrl} class="community-btn">JOIN THE COMMUNITY</a>
     </section>
 
   </main>
@@ -73,6 +98,17 @@ import imgEvents from '../assets/images/home/events.png'
     gap: 8px;
     text-decoration: none;
     height: 100%;
+  }
+
+  /* Mobil: Releases, Events, Merch */
+  a[href="/label"]  { order: 1; }
+  a[href="/events"] { order: 2; }
+  a[href="/shop"]   { order: 3; }
+
+  @media (min-width: 700px) {
+    a[href="/shop"]   { order: unset; }
+    a[href="/label"]  { order: unset; }
+    a[href="/events"] { order: unset; }
   }
 
   .column-image-wrap {
@@ -114,24 +150,15 @@ import imgEvents from '../assets/images/home/events.png'
     text-decoration: none;
     letter-spacing: 0.05em;
     background-color: #ed1c24;
-    display: block;
-    width: 100%;
-    text-align: center;
-    border: 3px solid #000000;
+    display: inline-block;
+    border: none;
     box-sizing: border-box;
-  }
-
-  @media (min-width: 700px) {
-    .community-btn {
-      display: inline-block;
-      width: auto;
-    }
   }
 
   .community-btn:hover {
     background-color: #000000;
     color: #ed1c24;
-    border: 3px solid #ed1c24;
+    border: none;
   }
 
 

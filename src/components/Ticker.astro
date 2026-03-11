@@ -54,7 +54,7 @@ const repeat = 12;
   const firstSet = document.querySelector<HTMLElement>(".ticker-set");
   if (track && firstSet) {
     const setWidth = firstSet.offsetWidth;
-    const duration = window.matchMedia("(min-width: 700px)").matches ? 120 : 30;
+    const duration = window.matchMedia("(min-width: 700px)").matches ? 120 : 120;
     gsap.fromTo(track, { x: 0 }, { x: -setWidth, duration, ease: "none", repeat: -1 });
   }
 </script>

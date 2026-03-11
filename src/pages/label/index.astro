@@ -11,7 +11,7 @@ const allReleases = data.map((r: any) => ({
   id: r.slug,
   artist: r.acf.artist ?? r.title.rendered,
   catalog: r.acf.catalog ?? '',
-  images: (r.acf.images ?? []).map((img: any) => img.url),
+  images: Array.isArray(r.acf.images) ? r.acf.images.map((img: any) => img.url) : [],
   title: r.title.rendered,
   format: r.acf.format ?? '',
   date: r.acf.date ?? '',
