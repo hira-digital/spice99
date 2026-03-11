@@ -38,8 +38,6 @@ import Layout from '../layouts/layout.astro'
 
   </main>
 
-  <!-- Bakgrundsmönster -->
-  <img src="/images/logos/thornecrown.png" alt="" class="bg-pattern" aria-hidden="true" />
 </Layout>
 
 <style>
@@ -106,9 +104,9 @@ import Layout from '../layouts/layout.astro'
   .community-btn {
     font-family: "Space Mono", monospace;
     font-weight: 700;
-    font-size: clamp(18px, 3vw, 42px);
+    font-size: clamp(18px, 3vw, 32px);
     color: #000000;
-    padding: 8px 20px;
+    padding: 0 6px;
     text-decoration: none;
     letter-spacing: 0.05em;
     background-color: #ed1c24;
@@ -132,23 +130,6 @@ import Layout from '../layouts/layout.astro'
     border: 3px solid #ed1c24;
   }
 
-  /* Bakgrundsmönster — törnekrona, snurrande, 40% utanför nedre höger */
-  .bg-pattern {
-    position: absolute;
-    bottom: 0;
-    right: 0;
-    width: 756px;
-    height: 756px;
-    opacity: 0.3;
-    pointer-events: none;
-    z-index: -1;
-    transform-origin: center center;
-    transform: translate(40%, 40%);
-    animation: spin 80s linear infinite;
-  }
 
-  @keyframes spin {
-    from { transform: translate(40%, 40%) rotate(0deg); }
-    to   { transform: translate(40%, 40%) rotate(360deg); }
-  }
 </style>
+

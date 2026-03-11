@@ -1,6 +1,6 @@
 ---
-const text = "Spice99 Götgatan 99 21:00-03:00 /\u00A0\u00A0\u00A0";
-const repeat = 8;
+const text = "Spice99 Götgatan 99 21:00-03:00 /";
+const repeat = 12;
 ---
 
 <div class="ticker-wrap">
@@ -29,13 +29,6 @@ const repeat = 8;
     display: flex;
     white-space: nowrap;
     will-change: transform;
-    animation: ticker 15s linear infinite;
-  }
-
-  @media (min-width: 700px) {
-    .ticker-track {
-      animation-duration: 60s;
-    }
   }
 
   .ticker-set {
@@ -47,13 +40,28 @@ const repeat = 8;
     font-family: "Space Mono", monospace;
     font-size: 14px;
     font-weight: 400;
+    margin-right: 10px;
     color: #000000;
     letter-spacing: 0.02em;
     flex-shrink: 0;
   }
-
-  @keyframes ticker {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
-  }
 </style>
+
+<script>
+  import { gsap } from "gsap";
+
+  window.addEventListener("load", () => {
+    const track = document.querySelector<HTMLElement>(".ticker-track");
+    const firstSet = document.querySelector<HTMLElement>(".ticker-set");
+    if (!track || !firstSet) return;
+
+    const setWidth = firstSet.offsetWidth;
+    const duration = window.matchMedia("(min-width: 700px)").matches ? 120 : 30;
+
+    gsap.fromTo(
+      track,
+      { x: 0 },
+      { x: -setWidth, duration, ease: "none", repeat: -1 }
+    );
+  });
+</script>

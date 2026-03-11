@@ -102,7 +102,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
 
               <!-- Höger: bildspel -->
               <div class="detail-image-wrap" data-slideshow={release.id}>
-                <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+                <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
                 {release.images?.length
                   ? release.images.map((src, i) => (
                       <img
@@ -115,7 +115,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
                     ))
                   : <div class="image-placeholder"></div>
                 }
-                <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+                <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
               </div>
 
             </div>

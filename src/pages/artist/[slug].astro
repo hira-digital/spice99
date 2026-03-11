@@ -69,7 +69,7 @@ const artist = {
 
       <!-- Höger: bildspel -->
       <div class="artist-slideshow" data-slideshow>
-        <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+        <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
         {artist.images.map((src, i) => (
           <img
             src={src}
@@ -79,7 +79,7 @@ const artist = {
             style={i === 0 ? "" : "display:none"}
           />
         ))}
-        <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+        <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
       </div>
 
     </div>
