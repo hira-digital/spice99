@@ -1,22 +1,29 @@
 ---
 import Layout from '../../layouts/layout.astro'
+import { mockEvents } from '../../data/mockEvents'
 
-const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
-if (!res.ok) throw new Error(`Failed to fetch events: ${res.status}`);
-const data = await res.json();
+let events = mockEvents();
 
-const events = data.map((event: any) => ({
-  id: event.slug,
-  name: event.title.rendered,
-  date: event.acf.date ?? null,
-  time: event.acf.time ?? null,
-  description: event.acf.description ?? null,
-  image: event.acf.image?.url ?? null,
-  link: event.acf.link ?? null,
-  instagram: event.acf.instagram ?? null,
-  bandcamp: event.acf.bandcamp ?? null,
-  spotify: event.acf.spotify ?? null,
-}));
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
+  if (res.ok) {
+    const data = await res.json();
+    if (data.length > 0) {
+      events = data.map((event: any) => ({
+        id: event.slug,
+        name: event.title.rendered,
+        date: event.acf.date ?? null,
+        time: event.acf.time ?? null,
+        description: event.acf.description ?? null,
+        image: event.acf.image?.url ?? null,
+        link: event.acf.link ?? null,
+        instagram: event.acf.instagram ?? null,
+        bandcamp: event.acf.bandcamp ?? null,
+        spotify: event.acf.spotify ?? null,
+      }));
+    }
+  }
+} catch {}
 
 // Formatera datum från YYYYMMDD till DD/MM/YY
 const formatDate = (raw: string) => {
@@ -24,9 +31,9 @@ const formatDate = (raw: string) => {
   return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(2, 4)}`;
 };
 
-// Filtrera bort passerade events
-const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-events.splice(0, events.length, ...events.filter((e: any) => e.date && e.date >= today));
+// Filtrera bort passerade events — eventet försvinner kl 04:00 dagen efter
+const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+events = events.filter((e: any) => e.date && e.date >= threshold);
 
 // Sortera på ACF-datum (YYYYMMDD) stigande
 events.sort((a: any, b: any) => (a.date ?? '').localeCompare(b.date ?? ''));

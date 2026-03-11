@@ -1,37 +1,47 @@
 ---
 import Layout from '../../layouts/layout.astro'
+import { mockEvents } from '../../data/mockEvents'
 
 export async function getStaticPaths() {
-  const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
-  const data = await res.json();
+  const mock = await import('../../data/mockEvents');
+  let allEvents = mock.mockEvents();
 
-  return data.map((event: any) => ({
-    params: { slug: event.slug },
+  try {
+    const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.length > 0) {
+        allEvents = data.map((event: any) => ({
+          id: event.slug,
+          name: event.title.rendered,
+          date: event.acf.date ?? null,
+          time: event.acf.time ?? null,
+          description: event.acf.description ?? null,
+          image: event.acf.image?.url ?? null,
+          link: event.acf.link ?? null,
+          instagram: event.acf.instagram ?? null,
+          bandcamp: event.acf.bandcamp ?? null,
+          spotify: event.acf.spotify ?? null,
+        }));
+      }
+    }
+  } catch {}
+
+  return allEvents.map((event: any) => ({
+    params: { slug: event.id },
     props: { event },
   }));
 }
 
-const { event: raw } = Astro.props;
+const { event } = Astro.props;
 
-const formatDate = (raw: string) => {
-  if (!raw || raw.length !== 8) return raw;
-  return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(2, 4)}`;
-};
-
-const event = {
-  name: raw.title.rendered,
-  date: raw.acf.date ?? null,
-  time: raw.acf.time ?? null,
-  description: raw.acf.description ?? null,
-  image: raw.acf.image?.url ?? null,
-  link: raw.acf.link ?? null,
-  instagram: raw.acf.instagram ?? null,
-  bandcamp: raw.acf.bandcamp ?? null,
-  spotify: raw.acf.spotify ?? null,
+const formatDate = (d: string) => {
+  if (!d || d.length !== 8) return d;
+  return `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`;
 };
 ---
 
-<Layout title={`${event.name} — Events`} yoastHead={raw.yoast_head}>
+<Layout title={`${event.name} — Events`}>
   <main class="main">
 
     <div class="date-header">
