@@ -181,7 +181,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
   }
 
   .title-box {
-    background-color: #727373;
+    background-color: var(--color-gray);
     display: block;
     width: 100%;
     padding: 10px 16px;
@@ -199,7 +199,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
     font-family: "Space Mono", monospace;
     font-size: clamp(16px, 2.5vw, 24px);
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text);
     margin: 0;
     line-height: 1.2;
   }
@@ -208,27 +208,27 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
   .description {
     font-family: "Space Mono", monospace;
     font-size: 13px;
-    color: #c7c7c6;
+    color: var(--color-gray-light);
     line-height: 1.75;
   }
 
   .description :global(p) { margin: 0 0 10px; }
-  .description :global(a) { color: #ed1c24; }
+  .description :global(a) { color: var(--color-primary); }
 
 
   .variant-select {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    background-color: #000000;
-    color: #ffffff;
-    border: 1px solid #727373;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-gray);
     padding: 8px 12px;
     cursor: pointer;
     width: 100%;
     max-width: 300px;
   }
 
-  .variant-select:focus { outline: 1px solid #ed1c24; }
+  .variant-select:focus { outline: 1px solid var(--color-primary); }
 
   .product-price-row {
     display: flex;
@@ -256,8 +256,8 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
   .add-to-cart-btn {
     font-family: "Dirty Bleed Display", serif;
     font-size: 18px;
-    background-color: #727373;
-    color: #ffffff;
+    background-color: var(--color-gray);
+    color: var(--color-text);
     border: none;
     padding: 10px 20px;
     cursor: pointer;
@@ -266,15 +266,15 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
   }
 
   .add-to-cart-btn:hover {
-    background-color: #ed1c24;
-    color: #000000;
+    background-color: var(--color-primary);
+    color: var(--color-bg);
   }
 
   .sold-out-btn {
     font-family: "Dirty Bleed Display", serif;
     font-size: 18px;
     background-color: #3a3a3a;
-    color: #727373;
+    color: var(--color-gray);
     border: none;
     padding: 10px 20px;
     letter-spacing: 0.05em;
@@ -285,7 +285,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
     font-family: "Space Mono", monospace;
     font-size: 18px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   .sold-out-tag {
@@ -293,8 +293,8 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
     top: 12px;
     right: 12px;
     z-index: 2;
-    background-color: #727373;
-    color: #000000;
+    background-color: var(--color-gray);
+    color: var(--color-bg);
     font-family: "Space Mono", monospace;
     font-size: 18px;
     font-weight: 700;
@@ -321,7 +321,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
   .image-placeholder {
     width: 100%;
     height: 100%;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .nav-btn {
@@ -330,7 +330,7 @@ const priceStr = `${firstVariant?.price.toFixed(2)} EUR`;
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #ed1c24;
+    color: var(--color-primary);
     font-family: "Space Mono", monospace;
     font-size: 24px;
     cursor: pointer;

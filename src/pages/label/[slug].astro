@@ -196,7 +196,7 @@ const otherReleases = allReleases
     gap: 16px;
     width: 100%;
     padding: 12px 0;
-    border-bottom: 1px solid #727373;
+    border-bottom: 1px solid var(--color-gray);
     background: none;
     border-left: none;
     border-right: none;
@@ -206,25 +206,25 @@ const otherReleases = allReleases
   }
 
   .release-row.active {
-    border-bottom-color: #ed1c24;
+    border-bottom-color: var(--color-primary);
   }
 
   .release-row:hover .release-artist,
   .release-row.active .release-artist {
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .release-artist {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ffffff;
+    color: var(--color-text);
     transition: color 0.15s;
   }
 
   .release-catalog {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .release-thumb {
@@ -243,11 +243,11 @@ const otherReleases = allReleases
   .thumb-placeholder {
     width: 64px;
     height: 64px;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .release-detail {
-    border-bottom: 1px solid #727373;
+    border-bottom: 1px solid var(--color-gray);
   }
 
   .detail-inner {
@@ -310,19 +310,19 @@ const otherReleases = allReleases
   .meta-label {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .meta-value {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   .meta-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
     text-decoration: underline;
     display: block;
     line-height: 1.6;
@@ -378,7 +378,7 @@ const otherReleases = allReleases
   .image-placeholder {
     width: 100%;
     aspect-ratio: 3 / 4;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .nav-btn {
@@ -387,7 +387,7 @@ const otherReleases = allReleases
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #ed1c24;
+    color: var(--color-primary);
     font-family: "Space Mono", monospace;
     font-size: 24px;
     cursor: pointer;

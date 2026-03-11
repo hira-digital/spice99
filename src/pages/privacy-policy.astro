@@ -22,7 +22,7 @@ const page = data[0];
     font-family: "Space Mono", monospace;
     font-size: 20px;
     font-weight: 700;
-    color: #ed1c24;
+    color: var(--color-primary);
     margin: 40px 0 12px;
   }
 
@@ -30,7 +30,7 @@ const page = data[0];
     font-family: "Space Mono", monospace;
     font-size: 16px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-text);
     margin: 24px 0 8px;
   }
 
@@ -38,7 +38,7 @@ const page = data[0];
   .content :global(li) {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ffffff;
+    color: var(--color-text);
     line-height: 1.75;
   }
 
@@ -53,7 +53,7 @@ const page = data[0];
   }
 
   .content :global(a:hover) {
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .content :global(table) {
@@ -66,24 +66,24 @@ const page = data[0];
 
   .content :global(th) {
     text-align: left;
-    color: #ed1c24;
-    border-bottom: 1px solid #727373;
+    color: var(--color-primary);
+    border-bottom: 1px solid var(--color-gray);
     padding: 6px 8px;
   }
 
   .content :global(td) {
-    color: #ffffff;
-    border-bottom: 1px solid #727373;
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-gray);
     padding: 6px 8px;
     vertical-align: top;
   }
 
   .content :global(em) {
-    color: #727373;
+    color: var(--color-gray);
     font-style: normal;
   }
 
   .content :global(strong) {
-    color: #ffffff;
+    color: var(--color-text);
   }
 </style>

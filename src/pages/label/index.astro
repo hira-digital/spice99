@@ -216,7 +216,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
     display: block;
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #727373;
+    color: var(--color-gray);
     margin-bottom: 8px;
   }
 
@@ -234,8 +234,8 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
     gap: 16px;
     width: 100%;
     padding: 12px 0;
-    border-top: 1px solid #727373;
-    border-bottom: 1px solid #727373;
+    border-top: 1px solid var(--color-gray);
+    border-bottom: 1px solid var(--color-gray);
     background: none;
     border-left: none;
     border-right: none;
@@ -245,25 +245,25 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   }
 
   .release-row.active {
-    border-bottom-color: #ed1c24;
+    border-bottom-color: var(--color-primary);
   }
 
   .release-row:hover .release-artist,
   .release-row.active .release-artist {
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   .release-artist {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ed1c24;
+    color: var(--color-primary);
     transition: color 0.15s;
   }
 
   .release-catalog {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .release-thumb {
@@ -282,12 +282,12 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .thumb-placeholder {
     width: 64px;
     height: 64px;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   /* Accordion-panel */
   .release-detail {
-    border-bottom: 1px solid #727373;
+    border-bottom: 1px solid var(--color-gray);
   }
 
   /* Mobil: en kolumn, bild överst */
@@ -353,19 +353,19 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .meta-label {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .meta-value {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   .meta-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
     text-decoration: underline;
     display: block;
     line-height: 1.6;
@@ -422,7 +422,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .image-placeholder {
     width: 100%;
     aspect-ratio: 3 / 4;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .nav-btn {
@@ -431,7 +431,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #ed1c24;
+    color: var(--color-primary);
     font-family: "Space Mono", monospace;
     font-size: 24px;
     cursor: pointer;
@@ -446,7 +446,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
     display: block;
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #c7c7c6;
+    color: var(--color-gray-light);
     margin-bottom: 8px;
   }
 </style>

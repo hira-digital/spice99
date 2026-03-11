@@ -16,8 +16,8 @@ body {
 }
 
 ::selection {
-  background-color: #ed1c24;
-  color: #ffffff;
+  background-color: var(--color-primary);
+  color: var(--color-text);
 }
 
 .cart-bar {
@@ -90,7 +90,7 @@ body {
 }
 
 .text-link:hover {
-  color: #ed1c24;
+  color: var(--color-primary);
 }
 
 /* Primary button */
@@ -98,29 +98,29 @@ body {
   font-family: "Space Mono", monospace;
   font-weight: 700;
   font-size: clamp(18px, 3vw, 32px);
-  color: #000000;
+  color: var(--color-bg);
   padding: 0 6px;
   text-decoration: none;
   letter-spacing: 0.05em;
-  background-color: #ed1c24;
+  background-color: var(--color-primary);
   display: inline-block;
   border: none;
   box-sizing: border-box;
 }
 
 .primary-btn:hover {
-  background-color: #000000;
-  color: #ed1c24;
+  background-color: var(--color-bg);
+  color: var(--color-primary);
   border: none;
 }
 
 @media (min-width: 700px) {
   .primary-btn {
-    border: 3px solid #000000;
+    border: 3px solid var(--color-bg);
   }
 
   .primary-btn:hover {
-    border: 3px solid #ed1c24;
+    border: 3px solid var(--color-primary);
   }
 }
 
@@ -128,4 +128,11 @@ body {
   --font-space-mono: "Space Mono", monospace;
   --font-dirty-bleed: "Dirty Bleed Display", serif;
   --site-width: 1440px;
+
+  --color-bg: #000000;
+  --color-primary: #ed1c24;
+  --color-text: #ffffff;
+  --color-gray-light: #c7c7c6;
+  --color-gray: #727373;
+  --color-footer: #f0efef;
 }
