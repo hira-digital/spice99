@@ -22,8 +22,9 @@ try {
       instagram: event.acf.instagram ?? null,
       bandcamp: event.acf.bandcamp ?? null,
       spotify: event.acf.spotify ?? null,
-    })).filter((e: any) => e.date && e.date < today);
-    if (wpPast.length > 0) events = wpPast;
+    }));
+    const wpFiltered = wpPast.filter((e: any) => e.date && e.date < threshold);
+    if (wpFiltered.length > 0) events = wpFiltered;
   }
 } catch {}
 
@@ -63,7 +64,7 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
               <span class="event-time">{event.time}</span>
 
               <div class="event-content">
-                <h2 class="event-name">{event.name}</h2>
+                <h2 class="event-name"><a href={`/events/${event.id}`} class="event-name-link">{event.name}</a></h2>
                 <p class="event-description">{event.description}</p>
                 <div class="event-icons">
                   {event.link && <a href={event.link} class="event-link">Link</a>}
@@ -193,6 +194,15 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     color: var(--color-bg);
     letter-spacing: 0.02em;
     margin: 0;
+  }
+
+  .event-name-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .event-name-link:hover {
+    text-decoration: underline;
   }
 
   .event-description {

@@ -61,6 +61,18 @@ const _mockEvents = [
     link: 'https://ra.co',
   },
   {
+    id: 'after-showcase-20260314',
+    name: 'After — Label Showcase',
+    date: '20260314',
+    time: '23:00',
+    description: 'The afterparty continues. Residents take over for a late-night session following the Label Showcase.',
+    image: 'https://picsum.photos/seed/dark21/600/800',
+    instagram: 'https://instagram.com',
+    bandcamp: null,
+    spotify: null,
+    link: null,
+  },
+  {
     id: 'kollaps-mork-form-20260312',
     name: 'Kollaps b2b Mörk Form',
     date: '20260312',
