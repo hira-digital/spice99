@@ -12,7 +12,8 @@
       "WebFetch(domain:picsum.photos)",
       "WebFetch(domain:fastly.picsum.photos)",
       "Bash(npx astro:*)",
-      "Bash(node -e \"\nconst { mockEvents } = require\\('./src/data/mockEvents.ts'\\) \n\" 2>&1 | head -5)"
+      "Bash(node -e \"\nconst { mockEvents } = require\\('./src/data/mockEvents.ts'\\) \n\" 2>&1 | head -5)",
+      "Bash(echo \"\" > \"C:\\\\Users\\\\felix\\\\Projects\\\\spice99\\\\src\\\\pages\\\\artist\\\\index.astro\")"
     ]
   }
 }

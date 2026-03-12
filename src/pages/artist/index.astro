@@ -1,41 +1,61 @@
 ---
 import Layout from '../../layouts/layout.astro'
+import { mockArtists } from '../../data/mockArtists'
 
-const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
-const data = await res.json();
+let artists = mockArtists();
 
-const artists = data.map((artist: any) => ({
-  id: artist.slug,
-  name: artist.title.rendered,
-  image: artist.acf.photo?.[0]?.url ?? null,
-  bandcamp: artist.acf.bandcamp ?? null,
-  spotify: artist.acf.spotify ?? null,
-  instagram: artist.acf.instagram ?? null,
-}));
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
+  if (res.ok) {
+    const data = await res.json();
+    if (data.length > 0) {
+      artists = data.map((a: any) => ({
+        id: a.slug,
+        name: a.title.rendered,
+        photos: Array.isArray(a.acf.photos) ? a.acf.photos.map((p: any) => p.url) : [],
+        bandcamp: a.acf.bandcamp ?? null,
+        spotify: a.acf.spotify ?? null,
+        instagram: a.acf.instagram ?? null,
+      }));
+    }
+  }
+} catch {}
 ---
 
-<Layout title="Artist">
+<Layout title="Artist" description="Artists on Spice Recordings — Stockholm underground label.">
   <main class="main">
+    <h1 class="sr-only">Artists</h1>
+
     <ul class="artist-grid">
       {artists.map((artist) => (
         <li class="artist-card">
-          <a href={`/artist/${artist.id}`} class="artist-photo-wrap">
-            {artist.image
-              ? <img src={artist.image} alt={artist.name} class="artist-photo" />
-              : <div class="photo-placeholder"></div>
-            }
-            <div class="artist-name-overlay">
-              <span class="artist-name">{artist.name}</span>
+          <a href={`/artist/${artist.id}`} class="card-link">
+            <div class="card-photo">
+              {artist.photos?.[0]
+                ? <img src={artist.photos[0]} alt={artist.name} />
+                : <div class="photo-placeholder"></div>
+              }
+              <div class="name-overlay">
+                <span class="artist-name">{artist.name}</span>
+              </div>
             </div>
           </a>
+
           <div class="artist-buttons">
-            {artist.bandcamp && <a href={artist.bandcamp} class="btn">Bandcamp</a>}
-            {artist.spotify && <a href={artist.spotify} class="btn">Spotify</a>}
-            {artist.instagram && <a href={artist.instagram} class="btn">Socials</a>}
+            {artist.bandcamp && (
+              <a href={artist.bandcamp} target="_blank" rel="noopener noreferrer" class="pill-btn">Bandcamp</a>
+            )}
+            {artist.spotify && (
+              <a href={artist.spotify} target="_blank" rel="noopener noreferrer" class="pill-btn">Spotify</a>
+            )}
+            {artist.instagram && (
+              <a href={artist.instagram} target="_blank" rel="noopener noreferrer" class="pill-btn">Socials</a>
+            )}
           </div>
         </li>
       ))}
     </ul>
+
   </main>
 </Layout>
 
@@ -46,107 +66,95 @@ const artists = data.map((artist: any) => ({
     padding: 0;
     display: grid;
     grid-template-columns: 1fr;
-    gap: 40px;
+    gap: 30px;
   }
 
   @media (min-width: 700px) {
     .artist-grid {
       grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
     }
   }
 
   .artist-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
-  /* Fotowrap */
-  .artist-photo-wrap {
-    position: relative;
+  .card-link {
     display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Foto med overlay */
+  .card-photo {
+    position: relative;
+    width: 100%;
     aspect-ratio: 3 / 4;
     overflow: hidden;
-    text-decoration: none;
   }
 
-  .artist-photo {
+  .card-photo img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center top;
     display: block;
   }
 
-  /* Platshållare med X */
   .photo-placeholder {
     width: 100%;
     height: 100%;
-    background-color: var(--color-gray-light);
-    position: relative;
+    background-color: var(--color-gray);
   }
 
-  .photo-placeholder::before {
-    content: '';
+  .name-overlay {
     position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(
-        to bottom right,
-        transparent calc(50% - 0.75px),
-        #000 calc(50% - 0.75px),
-        #000 calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
-      ),
-      linear-gradient(
-        to bottom left,
-        transparent calc(50% - 0.75px),
-        #000 calc(50% - 0.75px),
-        #000 calc(50% + 0.75px),
-        transparent calc(50% + 0.75px)
-      );
-  }
-
-  /* Namnoverlay */
-  .artist-name-overlay {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background-color: rgba(90, 90, 90, 0.80);
-    padding: 18px 16px 22px;
+    bottom: 45px;
+    left: 6px;
+    background-color: var(--color-gray);
+    padding: 10px 65px 0 8px;
   }
 
   .artist-name {
     font-family: "Space Mono", monospace;
-    font-size: clamp(28px, 6vw, 44px);
+    font-size: 45px;
+    line-height: 65px;
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-bg);
+    text-transform: uppercase;
     letter-spacing: 0.02em;
-    line-height: 1.1;
+    display: block;
   }
 
-  /* Knappar */
+  @media (min-width: 700px) {
+    .artist-name {
+      font-size: 64px;
+      line-height: 84px;
+    }
+  }
+
+  /* Pill-knappar */
   .artist-buttons {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
+    padding: 10px 0 4px;
   }
 
-  .btn {
+  .pill-btn {
     font-family: "Space Mono", monospace;
-    font-size: 13px;
-    font-weight: 400;
+    font-size: 16px;
     color: var(--color-primary);
-    background-color: #2d2d2d;
-    padding: 6px 18px;
+    background-color: #302e2f;
+    border: none;
     border-radius: 999px;
+    padding: 6px 18px;
     text-decoration: none;
-    transition: opacity 0.15s;
     white-space: nowrap;
   }
 
-  .btn:hover {
-    opacity: 0.75;
+  .pill-btn:hover {
+    color: var(--color-text);
   }
 </style>
