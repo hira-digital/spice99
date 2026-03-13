@@ -46,6 +46,9 @@ export const PRODUCT_QUERY = `
       title
       handle
       descriptionHtml
+      material: metafield(namespace: "custom", key: "material") { value }
+      care: metafield(namespace: "custom", key: "care") { value }
+      manufacturer: metafield(namespace: "custom", key: "manufacturer") { value }
       images(first: 10) {
         edges {
           node {
