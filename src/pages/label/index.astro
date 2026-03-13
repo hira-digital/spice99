@@ -324,6 +324,13 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
     font-family: "Space Mono", monospace;
     font-size: 16px;
     color: var(--color-gray-light);
+    text-align: right;
+  }
+
+  @media (min-width: 700px) {
+    .upcoming-release-catalog {
+      text-align: left;
+    }
   }
 
   .upcoming-release-thumb {
@@ -359,6 +366,13 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
     font-family: "Space Mono", monospace;
     font-size: 16px;
     color: var(--color-primary);
+    text-align: right;
+  }
+
+  @media (min-width: 700px) {
+    .release-catalog {
+      text-align: left;
+    }
   }
 
   .release-thumb {
@@ -534,7 +548,8 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
     border: none;
     color: var(--color-primary);
     font-family: "Space Mono", monospace;
-    font-size: 24px;
+    font-size: 54px;
+    font-weight: 400;
     cursor: pointer;
     padding: 8px;
     z-index: 1;

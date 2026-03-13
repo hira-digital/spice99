@@ -35,6 +35,9 @@ export async function getStaticPaths() {
 
 const { event } = Astro.props;
 
+const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+const isPast = event.date && event.date < threshold;
+
 const formatDate = (d: string) => {
   if (!d || d.length !== 8) return d;
   return `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(2, 4)}`;
@@ -44,7 +47,7 @@ const formatDate = (d: string) => {
 <Layout title={`${event.name} — Events`}>
   <main class="main">
 
-    <div class="date-header">
+    <div class={`date-header${isPast ? ' date-header--past' : ''}`}>
       <span>{formatDate(event.date)}</span>
     </div>
 
@@ -85,11 +88,15 @@ const formatDate = (d: string) => {
     padding: 10px 0;
   }
 
+  .date-header--past {
+    background-color: var(--color-gray);
+  }
+
   .date-header span {
     font-family: "Space Mono", monospace;
     font-size: 24px;
     font-weight: 700;
-    color: var(--color-bg);
+    color: var(--color-text);
     letter-spacing: 0.05em;
   }
 
@@ -212,8 +219,8 @@ const formatDate = (d: string) => {
   }
 
   .icon {
-    width: 32px;
-    height: 32px;
+    width: 38px;
+    height: 38px;
   }
 
   /* Bild — full bredd på mobil */
