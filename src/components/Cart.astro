@@ -218,6 +218,13 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     if (!cartId) return;
     const { data } = await gql(`query($id:ID!){cart(id:$id){${CART_FRAGMENT}}}`, { id: cartId });
     if (data?.cart) {
+      const currency = data.cart.cost?.totalAmount?.currencyCode;
+      if (currency && currency !== 'SEK') {
+        // Cart was created with wrong currency — discard and start fresh
+        localStorage.removeItem('spice99_cart_id');
+        cartId = null;
+        return;
+      }
       renderCart(data.cart);
     } else {
       // Cart expired — clear stored id
