@@ -109,7 +109,10 @@ const hasMultiplePhotos = artist.photos?.length > 1;
                 alt={artist.name}
                 class="artist-photo"
                 data-index={i}
+                width="600"
+                height="900"
                 style={i === 0 ? '' : 'display:none'}
+                loading={i === 0 ? 'eager' : 'lazy'}
               />
             ))
           : <div class="photo-placeholder"></div>

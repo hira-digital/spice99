@@ -69,7 +69,7 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
                 <span class="release-catalog">({release.catalog})</span>
                 <div class="release-thumb">
                   {release.images?.length
-                    ? <img src={release.images[0]} alt={release.artist} />
+                    ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
                     : <div class="thumb-placeholder"></div>
                   }
                 </div>
@@ -115,7 +115,7 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
                     <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
                     {release.images?.length
                       ? release.images.map((src, i) => (
-                          <img src={src} alt={release.artist} class="detail-image" data-index={i} style={i === 0 ? "" : "display:none"} />
+                          <img src={src} alt={release.artist} class="detail-image" data-index={i} width="600" height="600" style={i === 0 ? "" : "display:none"} loading="lazy" />
                         ))
                       : <div class="image-placeholder"></div>
                     }
@@ -140,7 +140,7 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
             <span class="upcoming-release-catalog">({release.catalog})</span>
             <div class="upcoming-release-thumb">
               {release.images?.length
-                ? <img src={release.images[0]} alt={release.artist} />
+                ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
                 : <div class="thumb-placeholder"></div>
               }
             </div>

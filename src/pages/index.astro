@@ -41,8 +41,8 @@ try {
       <a href="/label" class="column">
         <div class="column-image-wrap">
           {releasesSrc
-            ? <img src={releasesSrc} alt="Releases" class="column-image" />
-            : <Image src={imgReleasesFallback} alt="Releases" class="column-image" />
+            ? <img src={releasesSrc} alt="Releases" class="column-image" loading="lazy" />
+            : <Image src={imgReleasesFallback} alt="Releases" class="column-image" loading="lazy" />
           }
         </div>
         <span class="column-label">RELEASES</span>
@@ -51,8 +51,8 @@ try {
       <a href="/events" class="column">
         <div class="column-image-wrap">
           {eventsSrc
-            ? <img src={eventsSrc} alt="Events" class="column-image" />
-            : <Image src={imgEventsFallback} alt="Events" class="column-image" />
+            ? <img src={eventsSrc} alt="Events" class="column-image" loading="lazy" />
+            : <Image src={imgEventsFallback} alt="Events" class="column-image" loading="lazy" />
           }
         </div>
         <span class="column-label">EVENTS</span>

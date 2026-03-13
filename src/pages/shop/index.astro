@@ -33,7 +33,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     )}
 
     <ul class="product-grid" id="product-grid">
-      {products.map((p) => {
+      {products.map((p, i) => {
         const priceStr = p.currency === 'SEK'
           ? `${Math.round(p.price)} SEK`
           : `${p.price.toFixed(2)} ${p.currency}`;
@@ -42,7 +42,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
             <a href={`/shop/${p.handle}`} class="product-card">
               <div class="product-image-wrap">
                 {p.image
-                  ? <img src={p.image} alt={p.imageAlt} class="product-image" loading="lazy" />
+                  ? <img src={p.image} alt={p.imageAlt} class="product-image" width="600" height="800" loading={i === 0 ? 'eager' : 'lazy'} />
                   : <div class="image-placeholder"></div>
                 }
                 {!p.available && (
