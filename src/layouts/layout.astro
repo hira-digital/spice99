@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css'
 import { Image } from 'astro:assets'
+import { ViewTransitions } from 'astro:transitions'
 import Ticker from '../components/Ticker.astro'
 import LogoBand from '../components/LogoBand.astro'
 import Nav from '../components/Nav.astro'
@@ -25,6 +26,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" /></noscript>
     <title>{fullTitle}</title>
+    <ViewTransitions />
     {!yoastHead && (
       <>
         {description && <meta name="description" content={description} />}
@@ -40,9 +42,9 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     {yoastHead && <SEO yoastHead={yoastHead} />}
   </head>
   <body class="bg-black text-white">
-    <Ticker />
-    <LogoBand />
-    <Nav />
+    <Ticker transition:persist />
+    <LogoBand transition:persist />
+    <Nav transition:persist />
     {!hideCart && (
       <div class="cart-bar">
         <button id="cart-float-btn" class="cart-float-btn" hidden>
@@ -60,37 +62,41 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     </div>
     <script>
       import { gsap } from "gsap";
-      window.addEventListener("load", () => {
+      document.addEventListener("astro:page-load", () => {
         const el = document.querySelector<HTMLElement>(".bg-pattern");
         if (!el) return;
+        gsap.killTweensOf(el);
         gsap.set(el, { x: "40%", y: "40%" });
         gsap.to(el, { rotation: 360, duration: 80, ease: "none", repeat: -1 });
       });
     </script>
     <script>
-      document.querySelectorAll<HTMLElement>('body *:not(script):not(style):not(a)').forEach((el) => {
-        el.childNodes.forEach((node) => {
-          if (node.nodeType !== Node.TEXT_NODE) return;
-          const text = node.textContent ?? '';
-          if (!text.includes('@')) return;
+      function linkEmails() {
+        document.querySelectorAll<HTMLElement>('body *:not(script):not(style):not(a)').forEach((el) => {
+          el.childNodes.forEach((node) => {
+            if (node.nodeType !== Node.TEXT_NODE) return;
+            const text = node.textContent ?? '';
+            if (!text.includes('@')) return;
 
-          const parts = text.split(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g);
-          if (parts.length === 1) return;
+            const parts = text.split(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g);
+            if (parts.length === 1) return;
 
-          const frag = document.createDocumentFragment();
-          parts.forEach((part) => {
-            if (/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(part)) {
-              const a = document.createElement('a');
-              a.href = `mailto:${part}`;
-              a.textContent = part;
-              frag.appendChild(a);
-            } else {
-              frag.appendChild(document.createTextNode(part));
-            }
+            const frag = document.createDocumentFragment();
+            parts.forEach((part) => {
+              if (/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(part)) {
+                const a = document.createElement('a');
+                a.href = `mailto:${part}`;
+                a.textContent = part;
+                frag.appendChild(a);
+              } else {
+                frag.appendChild(document.createTextNode(part));
+              }
+            });
+            node.replaceWith(frag);
           });
-          node.replaceWith(frag);
         });
-      });
+      }
+      document.addEventListener('astro:page-load', linkEmails);
     </script>
   </body>
 </html>

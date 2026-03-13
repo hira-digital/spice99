@@ -63,21 +63,22 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 </Layout>
 
 <script>
-  // Search toggle
-  const searchBtn = document.getElementById('search-btn');
-  const searchBox = document.getElementById('search-box') as HTMLDivElement;
-  const searchInput = document.getElementById('search-input') as HTMLInputElement;
-  const items = document.querySelectorAll<HTMLLIElement>('.product-item');
+  document.addEventListener('astro:page-load', () => {
+    const searchBtn = document.getElementById('search-btn');
+    const searchBox = document.getElementById('search-box') as HTMLDivElement;
+    const searchInput = document.getElementById('search-input') as HTMLInputElement;
+    const items = document.querySelectorAll<HTMLLIElement>('.product-item');
 
-  searchBtn?.addEventListener('click', () => {
-    searchBox.hidden = !searchBox.hidden;
-    if (!searchBox.hidden) searchInput.focus();
-  });
+    searchBtn?.addEventListener('click', () => {
+      searchBox.hidden = !searchBox.hidden;
+      if (!searchBox.hidden) searchInput.focus();
+    });
 
-  searchInput?.addEventListener('input', () => {
-    const q = searchInput.value.toLowerCase();
-    items.forEach(item => {
-      item.hidden = !item.dataset.title?.includes(q);
+    searchInput?.addEventListener('input', () => {
+      const q = searchInput.value.toLowerCase();
+      items.forEach(item => {
+        item.hidden = !item.dataset.title?.includes(q);
+      });
     });
   });
 </script>

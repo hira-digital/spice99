@@ -92,11 +92,15 @@ const formatDate = (d: string) => {
     background-color: var(--color-gray);
   }
 
+  .date-header.date-header--past span {
+    color: var(--color-text);
+  }
+
   .date-header span {
     font-family: "Space Mono", monospace;
     font-size: 24px;
     font-weight: 700;
-    color: var(--color-text);
+    color: var(--color-bg);
     letter-spacing: 0.05em;
   }
 
@@ -106,6 +110,7 @@ const formatDate = (d: string) => {
     grid-template-columns: 110px 1fr;
     grid-template-rows: auto auto auto;
     background-color: var(--color-gray-light);
+    margin-bottom: 3px;
   }
 
   .event-image {
@@ -180,7 +185,7 @@ const formatDate = (d: string) => {
 
   .event-name {
     font-family: "Space Mono", monospace;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 700;
     color: var(--color-bg);
     text-transform: uppercase;
@@ -190,11 +195,11 @@ const formatDate = (d: string) => {
 
   .event-description {
     font-family: "Space Mono", monospace;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 400;
     color: var(--color-bg);
     margin: 0;
-    line-height: 1.7;
+    line-height: 28px;
   }
 
   .event-icons {

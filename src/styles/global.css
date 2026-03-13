@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
 @font-face {
   font-family: "Dirty Bleed Display";
   src: url("/fonts/DirtyBleedDisplay.otf") format("opentype");

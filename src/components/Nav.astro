@@ -23,6 +23,18 @@ const links = [
   </ul>
 </nav>
 
+<script>
+  function updateActive() {
+    const path = window.location.pathname;
+    document.querySelectorAll<HTMLAnchorElement>('nav a').forEach((a) => {
+      const href = a.getAttribute('href') ?? '';
+      const active = href === path || (href !== '/' && path.startsWith(href));
+      a.classList.toggle('active', active);
+    });
+  }
+  document.addEventListener('astro:page-load', updateActive);
+</script>
+
 <style>
   nav {
     padding: 0 15px;

@@ -30,6 +30,12 @@ const repeat = 12;
   .logo-track {
     display: flex;
     will-change: transform;
+    animation: logoband 100s linear infinite;
+  }
+
+  @keyframes logoband {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
   }
 
   .logo-set {
@@ -48,19 +54,22 @@ const repeat = 12;
 </style>
 
 <script>
-  import { gsap } from "gsap";
+  let savedTime: number | null = null;
 
-  window.addEventListener("load", () => {
-    const track = document.querySelector<HTMLElement>(".logo-track");
-    const firstSet = document.querySelector<HTMLElement>(".logo-set");
-    if (!track || !firstSet) return;
+  document.addEventListener('astro:before-swap', () => {
+    const track = document.querySelector('.logo-track');
+    if (track) {
+      const anim = track.getAnimations()[0];
+      if (anim) savedTime = anim.currentTime as number;
+    }
+  });
 
-    const setWidth = firstSet.offsetWidth;
-
-    gsap.fromTo(
-      track,
-      { x: -setWidth },
-      { x: 0, duration: 100, ease: "none", repeat: -1 }
-    );
+  document.addEventListener('astro:page-load', () => {
+    const track = document.querySelector('.logo-track');
+    if (track && savedTime !== null) {
+      const anim = track.getAnimations()[0];
+      if (anim) anim.currentTime = savedTime;
+      savedTime = null;
+    }
   });
 </script>

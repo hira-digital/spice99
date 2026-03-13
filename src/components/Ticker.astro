@@ -29,6 +29,12 @@ const repeat = 12;
     display: flex;
     white-space: nowrap;
     will-change: transform;
+    animation: ticker 120s linear infinite;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
   }
 
   .ticker-set {
@@ -48,13 +54,22 @@ const repeat = 12;
 </style>
 
 <script>
-  import { gsap } from "gsap";
+  let savedTime: number | null = null;
 
-  const track = document.querySelector<HTMLElement>(".ticker-track");
-  const firstSet = document.querySelector<HTMLElement>(".ticker-set");
-  if (track && firstSet) {
-    const setWidth = firstSet.offsetWidth;
-    const duration = window.matchMedia("(min-width: 700px)").matches ? 120 : 120;
-    gsap.fromTo(track, { x: 0 }, { x: -setWidth, duration, ease: "none", repeat: -1 });
-  }
+  document.addEventListener('astro:before-swap', () => {
+    const track = document.querySelector('.ticker-track');
+    if (track) {
+      const anim = track.getAnimations()[0];
+      if (anim) savedTime = anim.currentTime as number;
+    }
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    const track = document.querySelector('.ticker-track');
+    if (track && savedTime !== null) {
+      const anim = track.getAnimations()[0];
+      if (anim) anim.currentTime = savedTime;
+      savedTime = null;
+    }
+  });
 </script>
