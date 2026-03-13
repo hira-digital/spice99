@@ -22,13 +22,17 @@ const encoded = Buffer.from(`${user}@${domain}`).toString('base64');
 </style>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.protected-email').forEach((el) => {
-    const encoded = el.dataset.e;
-    if (!encoded) return;
-    const email = atob(encoded);
-    const a = document.createElement('a');
-    a.href = `mailto:${email}`;
-    a.textContent = email;
-    el.appendChild(a);
-  });
+  function initProtectedEmails() {
+    document.querySelectorAll<HTMLElement>('.protected-email').forEach((el) => {
+      if (el.querySelector('a')) return;
+      const encoded = el.dataset.e;
+      if (!encoded) return;
+      const email = atob(encoded);
+      const a = document.createElement('a');
+      a.href = `mailto:${email}`;
+      a.textContent = email;
+      el.appendChild(a);
+    });
+  }
+  document.addEventListener('astro:page-load', initProtectedEmails);
 </script>
