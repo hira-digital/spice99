@@ -353,6 +353,14 @@ const manufacturer = product.manufacturer?.value ?? null;
     cursor: pointer;
     letter-spacing: 0.05em;
     transition: background-color 0.15s;
+    width: 100%;
+    text-align: center;
+  }
+
+  @media (min-width: 700px) {
+    .add-to-cart-btn {
+      width: auto;
+    }
   }
 
   .add-to-cart-btn:hover {
