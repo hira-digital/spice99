@@ -485,6 +485,8 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
   /* Variant select */
   .cart-item-variant-row {
     position: relative;
+    display: inline-flex;
+    align-self: flex-end;
   }
   .cart-item-variant-row::after {
     content: '▾';
@@ -503,7 +505,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     color: var(--color-bg);
     border: 1px solid var(--color-gray-light);
     padding: 8px 40px 8px 12px;
-    width: 100%;
+    width: auto;
     cursor: pointer;
     appearance: none;
     -webkit-appearance: none;
