@@ -39,6 +39,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
           price { amount currencyCode }
           product {
             title
+            handle
             featuredImage { url }
             variants(first: 20) {
               edges { node {
@@ -58,7 +59,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
   }
 
   async function createCart(variantId) {
-    const { data } = await gql(`mutation($lines:[CartLineInput!]){cartCreate(input:{lines:$lines}){cart{${CART_FRAGMENT}}}}`, { lines: [{ merchandiseId: variantId, quantity: 1 }] });
+    const { data } = await gql(`mutation($lines:[CartLineInput!],$buyer:CartBuyerIdentityInput){cartCreate(input:{lines:$lines,buyerIdentity:$buyer}){cart{${CART_FRAGMENT}}}}`, { lines: [{ merchandiseId: variantId, quantity: 1 }], buyer: { countryCode: 'SE' } });
     return data.cartCreate.cart;
   }
 
@@ -130,7 +131,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
       const variantSelectHtml = hasVariants ? `
         <div class="cart-item-variant-row">
           <select class="cart-item-variant-select" data-line-id="${line.id}">
-            <option value="" disabled>Select your size</option>
+            <option value="" disabled hidden>Select your size</option>
             ${variants.map(v => `
               <option value="${v.id}" ${v.id === m.id ? 'selected' : ''} ${!v.availableForSale ? 'disabled' : ''}>
                 ${v.title}${!v.availableForSale ? ' — Sold out' : ''}
@@ -143,25 +144,27 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
       const li = document.createElement('li');
       li.className = 'cart-item';
       li.innerHTML = `
-        <div class="cart-item-price-row">
-          <span class="cart-item-price">${priceLabel}</span>
-        </div>
         <div class="cart-item-body">
           ${img
-            ? `<img src="${img}" alt="${m.product.title}" class="cart-item-image" />`
+            ? `<a href="/shop/${m.product.handle}"><img src="${img}" alt="${m.product.title}" class="cart-item-image" /></a>`
             : '<div class="cart-item-image-placeholder"></div>'
           }
-          <div class="cart-item-qty">
-            <button class="qty-btn qty-minus" data-line-id="${line.id}" data-qty="${line.quantity}">-</button>
-            <span class="qty-num">${line.quantity}</span>
-            <button class="qty-btn qty-plus" data-line-id="${line.id}" data-qty="${line.quantity}">+</button>
+          <div class="cart-item-right">
+            <div class="cart-item-price-row">
+              <span class="cart-item-price">${priceLabel}</span>
+            </div>
+            ${variantSelectHtml}
+            <div class="cart-item-qty">
+              <button class="qty-btn qty-minus" data-line-id="${line.id}" data-qty="${line.quantity}">-</button>
+              <span class="qty-num">${line.quantity}</span>
+              <button class="qty-btn qty-plus" data-line-id="${line.id}" data-qty="${line.quantity}">+</button>
+            </div>
           </div>
         </div>
         <div class="cart-item-title-bar">
           <span class="cart-item-title-text">${titleText}</span>
-          <button class="cart-item-remove" data-line-id="${line.id}" aria-label="Remove item">✕</button>
+          <button class="cart-item-remove" data-line-id="${line.id}" aria-label="Remove item" data-tooltip="Remove from cart">✕</button>
         </div>
-        ${variantSelectHtml}
       `;
       itemsEl.appendChild(li);
     });
@@ -300,6 +303,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     height: 100vh;
     background-color: var(--color-text);
     z-index: 101;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     transform: translateX(100%);
@@ -314,13 +318,13 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 20px 14px;
+    padding: 18px 0 14px;
     border-bottom: 2px solid var(--color-primary);
     flex-shrink: 0;
   }
   .cart-title {
     font-family: "Dirty Bleed Display", serif;
-    font-size: 26px;
+    font-size: 16px;
     color: var(--color-primary);
     letter-spacing: 0.04em;
     line-height: 1;
@@ -345,6 +349,20 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     padding: 0;
     flex: 1;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray) transparent;
+  }
+  .cart-items::-webkit-scrollbar {
+    width: 6px;
+  }
+  .cart-items::-webkit-scrollbar-track {
+    background: #e0e0e0;
+  }
+  .cart-items::-webkit-scrollbar-thumb {
+    background-color: var(--color-gray);
+  }
+  .cart-items::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-primary);
   }
   .cart-empty {
     font-family: "Space Mono", monospace;
@@ -358,31 +376,41 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
   .cart-item {
     border-bottom: 1px solid #d8d8d8;
   }
+  .cart-item:last-child {
+    margin-bottom: 15px;
+  }
 
-  /* Price row — right-aligned, above image */
+  /* Body: image left, right column with price + qty */
+  .cart-item-body {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .cart-item-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 12px 12px;
+  }
+
   .cart-item-price-row {
     display: flex;
     justify-content: flex-end;
-    padding: 10px 16px 4px;
-  }
-  .cart-item-price {
-    font-family: "Space Mono", monospace;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--color-bg);
   }
 
-  /* Body: image left, qty controls right bottom-aligned */
-  .cart-item-body {
-    display: flex;
-    align-items: flex-end;
+  .cart-item-price {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-bg);
   }
   .cart-item-image {
-    width: 72%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
+    width: 150px;
+    height: auto;
     display: block;
     flex-shrink: 0;
+    padding: 15px 0;
   }
   .cart-item-image-placeholder {
     width: 72%;
@@ -393,13 +421,11 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='0' x2='100%25' y2='100%25' stroke='%23999' stroke-width='1'/%3E%3Cline x1='100%25' y1='0' x2='0' y2='100%25' stroke='%23999' stroke-width='1'/%3E%3C/svg%3E");
   }
   .cart-item-qty {
-    flex: 1;
     display: flex;
     flex-direction: row;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 10px;
-    padding-bottom: 12px;
   }
 
   /* Title bar — full width grey */
@@ -431,13 +457,44 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     line-height: 1;
     flex-shrink: 0;
     transition: color 0.15s;
+    position: relative;
   }
   .cart-item-remove:hover { color: var(--color-primary); }
 
+  .cart-item-remove::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    right: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    font-weight: 400;
+    white-space: nowrap;
+    padding: 4px 8px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .cart-item-remove:hover::after {
+    opacity: 1;
+  }
+
   /* Variant select */
   .cart-item-variant-row {
-    padding: 8px 12px;
-    background-color: var(--color-text);
+    position: relative;
+  }
+  .cart-item-variant-row::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-bg);
+    pointer-events: none;
+    font-size: 14px;
   }
   .cart-item-variant-select {
     font-family: "Space Mono", monospace;
@@ -445,9 +502,11 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     background-color: var(--color-text);
     color: var(--color-bg);
     border: 1px solid var(--color-gray-light);
-    padding: 5px 8px;
+    padding: 8px 40px 8px 12px;
     width: 100%;
     cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
   }
   .cart-item-variant-select:focus { outline: 1px solid var(--color-primary); border-color: var(--color-primary); }
 
@@ -476,7 +535,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
   /* ── Footer ── */
   .cart-footer {
     border-top: 2px solid var(--color-primary);
-    padding: 16px 20px 20px;
+    padding: 16px 0 20px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -495,7 +554,7 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
   }
   .cart-total-value {
     font-family: "Space Mono", monospace;
-    font-size: 16px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--color-bg);
   }

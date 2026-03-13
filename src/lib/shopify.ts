@@ -15,7 +15,7 @@ export async function shopifyFetch(query: string, variables: Record<string, any>
 }
 
 export const ALL_PRODUCTS_QUERY = `
-  query {
+  query @inContext(country: SE) {
     products(first: 50) {
       edges {
         node {
@@ -40,7 +40,7 @@ export const ALL_PRODUCTS_QUERY = `
 `;
 
 export const PRODUCT_QUERY = `
-  query GetProduct($handle: String!) {
+  query GetProduct($handle: String!) @inContext(country: SE) {
     product(handle: $handle) {
       id
       title

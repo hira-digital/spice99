@@ -69,16 +69,20 @@ const manufacturer = product.manufacturer?.value ?? null;
         {variants.length > 1 && !allSoldOut && (
           <>
           <label for="variant-select" class="sr-only">Select size</label>
+          <div class="select-wrap">
           <select class="variant-select" id="variant-select">
-            <option value="" disabled selected>Select your size</option>
+            <option value="" disabled selected hidden>Select your size</option>
             {variants.map((v) => (
               <option value={v.id} disabled={!v.available} data-available={v.available ? 'true' : 'false'}>
                 {v.title}{!v.available ? ' — Sold out' : ''}
               </option>
             ))}
           </select>
+          </div>
           </>
         )}
+
+        <p id="size-notice" class="size-notice" hidden>Please select a size.</p>
 
         <div class="cart-row">
           <button
@@ -145,6 +149,7 @@ const manufacturer = product.manufacturer?.value ?? null;
   const addBtn       = document.getElementById('add-to-cart') as HTMLButtonElement;
   const soldOutBtn   = document.getElementById('sold-out-btn') as HTMLButtonElement;
   const soldOutTag   = document.getElementById('sold-out-tag') as HTMLElement;
+  const sizeNotice   = document.getElementById('size-notice') as HTMLElement;
 
   function setAvailable(variantId: string, available: boolean) {
     addBtn.dataset.variant = variantId;
@@ -156,10 +161,15 @@ const manufacturer = product.manufacturer?.value ?? null;
   select?.addEventListener('change', () => {
     const opt = select.options[select.selectedIndex];
     setAvailable(select.value, opt.dataset.available === 'true');
+    if (sizeNotice) sizeNotice.hidden = true;
   });
 
   addBtn?.addEventListener('click', () => {
-    if (!addBtn.dataset.variant) return;
+    if (!addBtn.dataset.variant) {
+      if (sizeNotice) sizeNotice.hidden = false;
+      return;
+    }
+    if (sizeNotice) sizeNotice.hidden = true;
     document.dispatchEvent(new CustomEvent('cart:add', {
       detail: { variantId: addBtn.dataset.variant },
     }));
@@ -189,7 +199,7 @@ const manufacturer = product.manufacturer?.value ?? null;
   .product-info {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    width: 100%;
   }
 
   .title-box {
@@ -197,6 +207,7 @@ const manufacturer = product.manufacturer?.value ?? null;
     background-color: var(--color-gray);
     padding: 10px 16px;
     align-self: flex-start;
+    margin-bottom: 10px;
   }
 
   .product-title {
@@ -215,7 +226,15 @@ const manufacturer = product.manufacturer?.value ?? null;
     font-weight: 400;
     color: var(--color-primary);
     line-height: 1.7;
-    width: 70%;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
+  @media (min-width: 700px) {
+    .description {
+      width: 70%;
+      margin-bottom: 100px;
+    }
   }
 
   .description :global(p) { margin: 0 0 10px; }
@@ -247,16 +266,42 @@ const manufacturer = product.manufacturer?.value ?? null;
   }
 
 
+  .select-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  @media (min-width: 700px) {
+    .select-wrap {
+      display: inline-block;
+      max-width: 300px;
+    }
+  }
+
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
   .variant-select {
     font-family: "Space Mono", monospace;
     font-size: 14px;
     background-color: var(--color-bg);
     color: var(--color-text);
     border: 1px solid var(--color-gray);
-    padding: 8px 12px;
+    padding: 8px 40px 8px 12px;
     cursor: pointer;
     width: 100%;
-    max-width: 300px;
+    appearance: none;
+    -webkit-appearance: none;
   }
 
   .variant-select:focus { outline: 1px solid var(--color-primary); }
@@ -266,12 +311,36 @@ const manufacturer = product.manufacturer?.value ?? null;
     justify-content: flex-end;
   }
 
+  .size-notice {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: var(--color-primary);
+    margin: 0;
+  }
+
   .cart-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    margin-top: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 15px;
+  }
+
+  .cart-row .product-price {
+    order: -1;
+  }
+
+  @media (min-width: 700px) {
+    .cart-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cart-row .product-price {
+      order: 0;
+    }
   }
 
   .add-to-cart-btn {
@@ -288,7 +357,7 @@ const manufacturer = product.manufacturer?.value ?? null;
 
   .add-to-cart-btn:hover {
     background-color: var(--color-primary);
-    color: var(--color-bg);
+    color: var(--color-text);
   }
 
   .sold-out-btn {
@@ -304,7 +373,7 @@ const manufacturer = product.manufacturer?.value ?? null;
 
   .product-price {
     font-family: "Space Mono", monospace;
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 400;
     color: var(--color-text);
   }

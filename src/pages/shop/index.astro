@@ -34,7 +34,9 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
     <ul class="product-grid" id="product-grid">
       {products.map((p) => {
-        const priceStr = `${p.price.toFixed(2)} EUR`;
+        const priceStr = p.currency === 'SEK'
+          ? `${Math.round(p.price)} SEK`
+          : `${p.price.toFixed(2)} ${p.currency}`;
         return (
           <li class="product-item" data-title={p.title.toLowerCase()}>
             <a href={`/shop/${p.handle}`} class="product-card">
