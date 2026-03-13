@@ -32,7 +32,7 @@ try {
           <a href={`/artist/${artist.id}`} class="card-link">
             <div class="card-photo">
               {artist.photos?.[0]
-                ? <img src={artist.photos[0]} alt={artist.name} />
+                ? <img src={artist.photos[0]} alt={artist.name} loading="lazy" />
                 : <div class="photo-placeholder"></div>
               }
               <div class="name-overlay">
