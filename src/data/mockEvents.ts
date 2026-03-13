@@ -6,7 +6,7 @@ const _mockEvents = [
     date: '20260419',
     time: '21:00',
     description: 'The quarterly underground gathering returns. Three floors, eight acts — industrial techno, EBM and experimental noise from across Europe. Doors open at 21:00, music until 05:00.',
-    image: 'https://picsum.photos/seed/dark11/600/800',
+    image: 'https://picsum.photos/seed/spice11/600/800',
     instagram: 'https://instagram.com',
     bandcamp: null,
     spotify: null,

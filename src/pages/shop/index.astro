@@ -42,7 +42,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
             <a href={`/shop/${p.handle}`} class="product-card">
               <div class="product-image-wrap">
                 {p.image
-                  ? <img src={p.image} alt={p.imageAlt} class="product-image" />
+                  ? <img src={p.image} alt={p.imageAlt} class="product-image" loading="lazy" />
                   : <div class="image-placeholder"></div>
                 }
                 {!p.available && (
