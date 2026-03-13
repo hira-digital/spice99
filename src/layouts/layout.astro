@@ -46,7 +46,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
     <LogoBand transition:persist />
     <Nav transition:persist />
     {!hideCart && (
-      <div class="cart-bar">
+      <div class="cart-bar" transition:persist="cart-bar">
         <button id="cart-float-btn" class="cart-float-btn" hidden>
           Cart(<span id="cart-float-count">0</span>)
         </button>

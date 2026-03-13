@@ -85,30 +85,41 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
 
   let cartId = localStorage.getItem('spice99_cart_id') || null;
 
-  const panel      = document.getElementById('cart-panel');
-  const overlay    = document.getElementById('cart-overlay');
-  const itemsEl    = document.getElementById('cart-items');
-  const emptyEl    = document.getElementById('cart-empty');
-  const footerEl   = document.getElementById('cart-footer');
-  const totalEl    = document.getElementById('cart-total');
-  const checkoutEl = document.getElementById('cart-checkout');
-  const floatBtn   = document.getElementById('cart-float-btn');
-  const floatCount = document.getElementById('cart-float-count');
+  // Always query elements fresh — prevents stale refs after View Transitions DOM swap
+  function openCart() {
+    const panel   = document.getElementById('cart-panel');
+    const overlay = document.getElementById('cart-overlay');
+    panel.removeAttribute('inert');
+    panel.classList.add('open');
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
 
-  function openCart()  { panel.removeAttribute('inert'); panel.classList.add('open'); overlay.hidden = false; document.body.style.overflow = 'hidden'; }
-  function closeCart() { panel.setAttribute('inert','');  panel.classList.remove('open'); overlay.hidden = true; document.body.style.overflow = ''; }
-
-  document.getElementById('cart-close').addEventListener('click', closeCart);
-  overlay.addEventListener('click', closeCart);
+  function closeCart() {
+    const panel   = document.getElementById('cart-panel');
+    const overlay = document.getElementById('cart-overlay');
+    panel.setAttribute('inert', '');
+    panel.classList.remove('open');
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  }
 
   function renderCart(cart) {
+    const itemsEl    = document.getElementById('cart-items');
+    const emptyEl    = document.getElementById('cart-empty');
+    const footerEl   = document.getElementById('cart-footer');
+    const totalEl    = document.getElementById('cart-total');
+    const checkoutEl = document.getElementById('cart-checkout');
+    const floatBtn   = document.getElementById('cart-float-btn');
+    const floatCount = document.getElementById('cart-float-count');
+
     const lines = cart.lines.edges.map(e => e.node);
     itemsEl.innerHTML = '';
 
     if (lines.length === 0) {
       emptyEl.hidden = false;
       footerEl.hidden = true;
-      floatBtn.hidden = true;
+      if (floatBtn) floatBtn.hidden = true;
       document.body.style.paddingBottom = '';
       return;
     }
@@ -173,10 +184,12 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     const tAmt  = parseFloat(cart.cost.totalAmount.amount).toFixed(0);
     totalEl.textContent = tCode === 'SEK' ? `${tAmt} kr` : tCode === 'EUR' ? `€${tAmt}` : `${tAmt} ${tCode}`;
     checkoutEl.href = cart.checkoutUrl;
-    floatBtn.hidden = false;
-    floatCount.textContent = totalCount;
-    floatBtn.setAttribute('aria-label', `Open cart, ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`);
-    document.body.style.paddingBottom = window.innerWidth < 700 ? `${floatBtn.offsetHeight}px` : '';
+    if (floatBtn) {
+      floatBtn.hidden = false;
+      floatCount.textContent = totalCount;
+      floatBtn.setAttribute('aria-label', `Open cart, ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`);
+      document.body.style.paddingBottom = window.innerWidth < 700 ? `${floatBtn.offsetHeight}px` : '';
+    }
 
     itemsEl.querySelectorAll('.qty-minus').forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -213,21 +226,19 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
     });
   }
 
-  // Restore cart on page load
+  // Runs every navigation to restore cart state into fresh DOM
   async function restoreCart() {
     if (!cartId) return;
     const { data } = await gql(`query($id:ID!){cart(id:$id){${CART_FRAGMENT}}}`, { id: cartId });
     if (data?.cart) {
       const currency = data.cart.cost?.totalAmount?.currencyCode;
       if (currency && currency !== 'SEK') {
-        // Cart was created with wrong currency — discard and start fresh
         localStorage.removeItem('spice99_cart_id');
         cartId = null;
         return;
       }
       renderCart(data.cart);
     } else {
-      // Cart expired — clear stored id
       localStorage.removeItem('spice99_cart_id');
       cartId = null;
     }
@@ -235,21 +246,33 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
 
   restoreCart();
 
-  document.addEventListener('cart:add', async (e) => {
-    const { variantId } = e.detail;
-    let cart;
-    if (!cartId) {
-      cart   = await createCart(variantId);
-      cartId = cart.id;
-      localStorage.setItem('spice99_cart_id', cartId);
-    } else {
-      cart = await addToCart(cartId, variantId);
-    }
-    renderCart(cart);
-    openCart();
-  });
+  // Guard: prevent duplicate document-level listeners across navigations.
+  // define:vars makes this script inline — it re-runs on every View Transitions navigation.
+  if (!window['_cartSetup']) {
+    window['_cartSetup'] = true;
 
-  floatBtn?.addEventListener('click', openCart);
+    // Event delegation on document — works even if DOM elements are replaced
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (t.closest('#cart-close'))     { closeCart(); return; }
+      if (t.id === 'cart-overlay')      { closeCart(); return; }
+      if (t.closest('#cart-float-btn')) { openCart();  return; }
+    });
+
+    document.addEventListener('cart:add', async (e) => {
+      const { variantId } = e.detail;
+      let cart;
+      if (!cartId) {
+        cart   = await createCart(variantId);
+        cartId = cart.id;
+        localStorage.setItem('spice99_cart_id', cartId);
+      } else {
+        cart = await addToCart(cartId, variantId);
+      }
+      renderCart(cart);
+      openCart();
+    });
+  }
 </script>
 
 <style is:global>
