@@ -135,7 +135,7 @@ body {
 @theme {
   --font-space-mono: "Space Mono", monospace;
   --font-dirty-bleed: "Dirty Bleed Display", serif;
-  --site-width: 1440px;
+  --site-width: 1320px;
 
   --color-bg: #000000;
   --color-primary: #ed1c24;

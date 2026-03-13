@@ -47,11 +47,8 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
                   <span class="sold-out-tag">SOLD OUT</span>
                 )}
                 <div class="product-overlay">
-                  <div class="product-overlay-info">
-                    <span class="product-overlay-title">{p.title}</span>
-                    <span class="product-overlay-price">{priceStr}</span>
-                  </div>
-                  <span class="product-overlay-plus">+</span>
+                  <span class="product-overlay-title">{p.title}</span>
+                  <span class="product-overlay-price">{priceStr}</span>
                 </div>
               </div>
             </a>
@@ -84,6 +81,16 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 </script>
 
 <style>
+  .main {
+    padding: 40px 16px;
+  }
+
+  @media (min-width: 700px) {
+    .main {
+      padding: 40px 0;
+    }
+  }
+
   .shop-header {
     display: inline-flex;
     flex-direction: column;
@@ -93,7 +100,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     font-family: "Space Mono", monospace;
     font-size: 32px;
     line-height: 36px;
-    font-weight: 700;
+    font-weight: 400;
     color: var(--color-primary);
     background: none;
     border: none;
@@ -185,13 +192,13 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     top: 8px;
     right: 8px;
     z-index: 2;
-    background-color: var(--color-gray);
+    background-color: rgba(114, 115, 115, 0.75);
     color: var(--color-bg);
     font-family: "Space Mono", monospace;
-    font-size: clamp(9px, 2vw, 18px);
+    font-size: clamp(13px, 2vw, 18px);
     font-weight: 700;
     letter-spacing: 0.1em;
-    padding: clamp(4px, 1vw, 8px) clamp(6px, 1.5vw, 16px);
+    padding: clamp(5px, 1vw, 8px) clamp(8px, 1.5vw, 16px);
     pointer-events: none;
   }
 
@@ -203,22 +210,14 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
   .product-overlay {
     position: absolute;
-    bottom: 0;
+    bottom: 12px;
     left: 0;
     right: 0;
-    background-color: var(--color-gray);
+    background-color: rgba(114, 115, 115, 0.75);
     padding: 8px 12px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .product-overlay-info {
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 0;
   }
 
   .product-overlay-title,
@@ -228,7 +227,6 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
     font-weight: 700;
     color: var(--color-bg);
     line-height: 1.3;
-    transition: color 0.15s;
     white-space: normal;
     word-break: break-word;
   }
@@ -236,28 +234,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
   @media (min-width: 480px) {
     .product-overlay-title,
     .product-overlay-price {
-      font-size: clamp(9px, 2.2vw, 13px);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: clamp(9px, 2.2vw, 16px);
     }
-  }
-
-  .product-card:hover .product-overlay-title,
-  .product-card:hover .product-overlay-price {
-    color: var(--color-primary);
-  }
-
-  .product-overlay-plus {
-    font-family: "Space Mono", monospace;
-    font-size: 18px;
-    color: var(--color-bg);
-    opacity: 0;
-    transition: opacity 0.15s;
-    flex-shrink: 0;
-  }
-
-  .product-card:hover .product-overlay-plus {
-    opacity: 1;
   }
 </style>
