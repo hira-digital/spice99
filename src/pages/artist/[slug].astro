@@ -101,7 +101,7 @@ const hasMultiplePhotos = artist.photos?.length > 1;
       </div>
 
       <!-- Höger: bildspel -->
-      <div class="artist-photos" data-slideshow>
+      <div class="artist-photos" data-slideshow data-artist>
         {artist.photos?.length > 0
           ? artist.photos.map((src: string, i: number) => (
               <img
@@ -355,18 +355,3 @@ const hasMultiplePhotos = artist.photos?.length > 1;
   }
 </style>
 
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
-    if (!wrap) return;
-    const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
-    if (imgs.length <= 1) return;
-    let current = 0;
-    const show = (index: number) => {
-      imgs.forEach((img, i) => { img.style.display = i === index ? '' : 'none'; });
-      current = index;
-    };
-    wrap.querySelector('.nav-prev')?.addEventListener('click', () => show((current - 1 + imgs.length) % imgs.length));
-    wrap.querySelector('.nav-next')?.addEventListener('click', () => show((current + 1) % imgs.length));
-  });
-</script>

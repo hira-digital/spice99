@@ -98,5 +98,31 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       }
       document.addEventListener('astro:page-load', linkEmails);
     </script>
+    <script>
+      // Artist photo slideshow — must live in layout so the listener is always
+      // registered before astro:page-load fires, even on first navigation to
+      // an artist page from a page that has no script of its own.
+      document.addEventListener('astro:page-load', () => {
+        const wrap = document.querySelector<HTMLElement>('[data-slideshow][data-artist]');
+        if (!wrap) return;
+        const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
+        if (imgs.length <= 1) return;
+        // Replace buttons to clear any stale listeners from previous navigations.
+        const oldPrev = wrap.querySelector('.nav-prev');
+        const oldNext = wrap.querySelector('.nav-next');
+        if (!oldPrev || !oldNext) return;
+        const prev = oldPrev.cloneNode(true) as HTMLElement;
+        const next = oldNext.cloneNode(true) as HTMLElement;
+        oldPrev.replaceWith(prev);
+        oldNext.replaceWith(next);
+        let current = 0;
+        const show = (index: number) => {
+          imgs.forEach((img, i) => { img.style.display = i === index ? '' : 'none'; });
+          current = index;
+        };
+        prev.addEventListener('click', () => show((current - 1 + imgs.length) % imgs.length));
+        next.addEventListener('click', () => show((current + 1) % imgs.length));
+      });
+    </script>
   </body>
 </html>
