@@ -120,7 +120,6 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
       emptyEl.hidden = false;
       footerEl.hidden = true;
       if (floatBtn) floatBtn.hidden = true;
-      document.body.style.paddingBottom = '';
       return;
     }
 
@@ -188,11 +187,6 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
       floatBtn.hidden = false;
       floatCount.textContent = totalCount;
       floatBtn.setAttribute('aria-label', `Open cart, ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`);
-      // Defer reading offsetHeight until after the browser has laid out the
-      // newly-visible button (it was hidden, so height is 0 in the same tick).
-      requestAnimationFrame(() => {
-        document.body.style.paddingBottom = window.innerWidth < 700 ? `${floatBtn.offsetHeight}px` : '';
-      });
     }
 
     itemsEl.querySelectorAll('.qty-minus').forEach(btn => {

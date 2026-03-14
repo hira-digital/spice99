@@ -106,6 +106,14 @@ body {
   color: var(--color-primary);
 }
 
+/* Push footer up when the fixed cart button is visible on mobile.
+   Targets footer directly to avoid flex/overflow quirks on iOS Safari. */
+@media (max-width: 699px) {
+  body:has(#cart-float-btn:not([hidden])) footer {
+    padding-bottom: 56px;
+  }
+}
+
 /* Section with a primary button centered below content */
 .btn-section {
   display: flex;
