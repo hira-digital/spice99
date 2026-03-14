@@ -4,6 +4,12 @@ interface Props {
 }
 
 const { yoastHead } = Astro.props;
+
+// Ersätt CMS-URL med frontend-URL så att canonical, og:url och schema.org
+// pekar på spice99.world istället för cms.spice99.world
+const wpBase = (import.meta.env.WP_API_URL ?? '').split('/wp-json')[0].replace(/\/$/, '');
+const siteBase = (Astro.site?.origin ?? '').replace(/\/$/, '');
+const fixedHead = wpBase && siteBase ? yoastHead.replaceAll(wpBase, siteBase) : yoastHead;
 ---
 
-{yoastHead && <Fragment set:html={yoastHead} />}
+{fixedHead && <Fragment set:html={fixedHead} />}
