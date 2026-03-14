@@ -282,6 +282,13 @@ const hasMultiplePhotos = artist.photos?.length > 1;
     margin-top: 8px;
   }
 
+  @media (min-width: 700px) {
+    .bottom-row {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
   .artist-links {
     display: flex;
     flex-direction: column;
