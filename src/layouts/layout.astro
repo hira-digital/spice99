@@ -40,8 +40,19 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       </>
     )}
     {yoastHead && <SEO yoastHead={yoastHead} />}
+    <!-- Google Tag Manager -->
+    <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-M8JR9J2T');</script>
+    <!-- End Google Tag Manager -->
   </head>
   <body class="bg-black text-white">
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M8JR9J2T"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <Ticker transition:persist />
     <LogoBand transition:persist />
     <Nav transition:persist />
@@ -97,6 +108,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
         });
       }
       document.addEventListener('astro:page-load', linkEmails);
+    </script>
+    <script>
+      document.addEventListener('astro:page-load', () => {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'pageview',
+          page_path: window.location.pathname,
+        });
+      });
     </script>
   </body>
 </html>
