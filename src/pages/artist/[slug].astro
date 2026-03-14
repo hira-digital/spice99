@@ -63,7 +63,14 @@ const hasMultiplePhotos = artist.photos?.length > 1;
         {artist.discography && (
           <div class="info-section">
             <h2 class="section-label">Discography/Releases:</h2>
-            <p class="body-text">{artist.discography}</p>
+            {Array.isArray(artist.discography)
+              ? <ul class="discography-list">
+                  {artist.discography.map((item: any) => (
+                    <li class="body-text">{item.title} ({item.format}, {item.year}) — {item.catalog}</li>
+                  ))}
+                </ul>
+              : <p class="body-text">{artist.discography}</p>
+            }
           </div>
         )}
 
@@ -271,6 +278,19 @@ const hasMultiplePhotos = artist.photos?.length > 1;
     color: var(--color-text);
     line-height: 1.7;
     margin: 0 0 64px 0;
+  }
+
+  .discography-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 64px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .discography-list .body-text {
+    margin: 0;
   }
 
   /* Länkrad + ikoner */
