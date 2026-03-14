@@ -31,8 +31,8 @@ try {
       <a href="/shop" class="column">
         <div class="column-image-wrap">
           {merchSrc
-            ? <img src={merchSrc} alt="Merch" class="column-image" loading="eager" fetchpriority="high" />
-            : <Image src={imgMerchFallback} alt="Merch" class="column-image" loading="eager" fetchpriority="high" />
+            ? <img src={merchSrc} alt="" class="column-image" loading="eager" fetchpriority="high" />
+            : <Image src={imgMerchFallback} alt="" class="column-image" loading="eager" fetchpriority="high" />
           }
         </div>
         <span class="column-label">MERCH</span>
@@ -41,8 +41,8 @@ try {
       <a href="/label" class="column">
         <div class="column-image-wrap">
           {releasesSrc
-            ? <img src={releasesSrc} alt="Releases" class="column-image" loading="lazy" />
-            : <Image src={imgReleasesFallback} alt="Releases" class="column-image" loading="lazy" />
+            ? <img src={releasesSrc} alt="" class="column-image" loading="lazy" />
+            : <Image src={imgReleasesFallback} alt="" class="column-image" loading="lazy" />
           }
         </div>
         <span class="column-label">RELEASES</span>
@@ -51,8 +51,8 @@ try {
       <a href="/events" class="column">
         <div class="column-image-wrap">
           {eventsSrc
-            ? <img src={eventsSrc} alt="Events" class="column-image" loading="lazy" />
-            : <Image src={imgEventsFallback} alt="Events" class="column-image" loading="lazy" />
+            ? <img src={eventsSrc} alt="" class="column-image" loading="lazy" />
+            : <Image src={imgEventsFallback} alt="" class="column-image" loading="lazy" />
           }
         </div>
         <span class="column-label">EVENTS</span>
