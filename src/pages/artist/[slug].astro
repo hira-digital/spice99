@@ -355,34 +355,22 @@ const hasMultiplePhotos = artist.photos?.length > 1;
   }
 </style>
 
-<script>
-  function initSlideshow() {
-    const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
-    if (!wrap || wrap.dataset.slideshowReady) return;
-    wrap.dataset.slideshowReady = '1';
-
-    const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
+<script is:inline>
+  (function () {
+    var wrap = document.querySelector('[data-slideshow]');
+    if (!wrap) return;
+    var imgs = wrap.querySelectorAll('img[data-index]');
     if (imgs.length <= 1) return;
-
-    let current = 0;
-
-    const show = (index: number) => {
-      imgs.forEach((img, i) => { img.style.display = i === index ? '' : 'none'; });
+    var current = 0;
+    function show(index) {
+      imgs.forEach(function (img, i) { img.style.display = i === index ? '' : 'none'; });
       current = index;
-    };
-
-    wrap.querySelector('.nav-prev')?.addEventListener('click', () => {
+    }
+    wrap.querySelector('.nav-prev').addEventListener('click', function () {
       show((current - 1 + imgs.length) % imgs.length);
     });
-    wrap.querySelector('.nav-next')?.addEventListener('click', () => {
+    wrap.querySelector('.nav-next').addEventListener('click', function () {
       show((current + 1) % imgs.length);
     });
-  }
-
-  // Run directly — handles the case where this module executes after
-  // astro:page-load has already fired (common on first navigation to this page).
-  initSlideshow();
-
-  // Run on subsequent navigations when the module is not re-executed.
-  document.addEventListener('astro:page-load', initSlideshow);
+  })();
 </script>

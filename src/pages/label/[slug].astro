@@ -151,26 +151,20 @@ const isUpcoming = release.date > today;
   </main>
 </Layout>
 
-<script>
-  document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((wrap) => {
-    const images = wrap.querySelectorAll<HTMLImageElement>('img.detail-image');
+<script is:inline>
+  document.querySelectorAll('[data-slideshow]').forEach(function (wrap) {
+    var images = wrap.querySelectorAll('img.detail-image');
     if (images.length <= 1) return;
-
-    let current = 0;
-
-    const show = (index: number) => {
-      images.forEach((img, i) => {
-        img.style.display = i === index ? 'block' : 'none';
-      });
-    };
-
-    wrap.querySelector('.nav-prev')?.addEventListener('click', (e) => {
+    var current = 0;
+    function show(index) {
+      images.forEach(function (img, i) { img.style.display = i === index ? 'block' : 'none'; });
+    }
+    wrap.querySelector('.nav-prev').addEventListener('click', function (e) {
       e.stopPropagation();
       current = (current - 1 + images.length) % images.length;
       show(current);
     });
-
-    wrap.querySelector('.nav-next')?.addEventListener('click', (e) => {
+    wrap.querySelector('.nav-next').addEventListener('click', function (e) {
       e.stopPropagation();
       current = (current + 1) % images.length;
       show(current);
