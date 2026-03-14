@@ -12,7 +12,7 @@ try {
       artists = data.map((a: any) => ({
         id: a.slug,
         name: a.title.rendered,
-        photos: Array.isArray(a.acf.photos) ? a.acf.photos.map((p: any) => p.url) : [],
+        photos: Array.isArray(a.acf.photo) ? a.acf.photo.map((p: any) => p.url) : [],
         bandcamp: a.acf.bandcamp ?? null,
         spotify: a.acf.spotify ?? null,
         instagram: a.acf.instagram ?? null,

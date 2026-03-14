@@ -14,9 +14,9 @@ export async function getStaticPaths() {
           id: a.slug,
           name: a.title.rendered,
           realName: a.acf.real_name ?? null,
-          photos: Array.isArray(a.acf.photos) ? a.acf.photos.map((p: any) => p.url) : [],
-          bio: a.acf.bio ?? null,
-          discography: Array.isArray(a.acf.discography) ? a.acf.discography : [],
+          photos: Array.isArray(a.acf.photo) ? a.acf.photo.map((p: any) => p.url) : [],
+          bio: a.acf.biography ?? null,
+          discography: a.acf.discography ?? null,
           bandcamp: a.acf.bandcamp ?? null,
           spotify: a.acf.spotify ?? null,
           instagram: a.acf.instagram ?? null,
@@ -60,14 +60,10 @@ const hasMultiplePhotos = artist.photos?.length > 1;
           </div>
         )}
 
-        {artist.discography?.length > 0 && (
+        {artist.discography && (
           <div class="info-section">
             <h2 class="section-label">Discography/Releases:</h2>
-            <p class="body-text">
-              {artist.discography.map((r: any, i: number) => (
-                <span>{r.title} ({r.catalog} / {r.format} / {r.year}){i < artist.discography.length - 1 ? ', ' : ''}</span>
-              ))}
-            </p>
+            <p class="body-text">{artist.discography}</p>
           </div>
         )}
 
