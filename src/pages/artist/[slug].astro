@@ -134,6 +134,31 @@ const hasMultiplePhotos = artist.photos?.length > 1;
   </main>
 </Layout>
 
+<script>
+  function initArtistSlideshow() {
+    const wrap = document.querySelector<HTMLElement>('[data-slideshow][data-artist]');
+    if (!wrap || wrap.dataset.init) return;
+    const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
+    if (imgs.length <= 1) return;
+    const prev = wrap.querySelector<HTMLElement>('.nav-prev');
+    const next = wrap.querySelector<HTMLElement>('.nav-next');
+    if (!prev || !next) return;
+    wrap.dataset.init = 'true';
+    let current = 0;
+    const show = (index: number) => {
+      imgs.forEach((img, i) => { img.style.display = i === index ? '' : 'none'; });
+      current = index;
+    };
+    prev.addEventListener('click', () => show((current - 1 + imgs.length) % imgs.length));
+    next.addEventListener('click', () => show((current + 1) % imgs.length));
+  }
+
+  // Handles direct URL visits where astro:page-load may have already fired.
+  initArtistSlideshow();
+  // Handles all View Transitions navigations.
+  document.addEventListener('astro:page-load', initArtistSlideshow);
+</script>
+
 <style>
   /* Layout */
   .artist-layout {
