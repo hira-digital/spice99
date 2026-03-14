@@ -45,8 +45,12 @@ const formatDate = (raw: string) => {
 const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
 events = events.filter((e: any) => e.date && e.date >= threshold);
 
-// Sortera på ACF-datum (YYYYMMDD) stigande
-events.sort((a: any, b: any) => (a.date ?? '').localeCompare(b.date ?? ''));
+// Sortera på datum (YYYYMMDD) stigande, sedan tid stigande inom samma datum
+events.sort((a: any, b: any) => {
+  const dateCmp = (a.date ?? '').localeCompare(b.date ?? '');
+  if (dateCmp !== 0) return dateCmp;
+  return (a.time ?? '').localeCompare(b.time ?? '');
+});
 
 // Gruppera per datum
 const grouped = events.reduce((acc: any, event: any) => {
