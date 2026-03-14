@@ -12,7 +12,7 @@ try {
       events = data.map((event: any) => ({
         id: event.slug,
         name: event.title.rendered,
-        date: event.acf.date ?? null,
+        date: event.acf.date ? event.acf.date.replace(/\D/g, '') : null,
         time: event.acf.time ?? null,
         description: event.acf.description ?? null,
         image: event.acf.image?.url ?? null,
