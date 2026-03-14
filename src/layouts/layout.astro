@@ -99,18 +99,19 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       document.addEventListener('astro:page-load', linkEmails);
     </script>
     <script>
-      // Artist photo slideshow — must live in layout so the listener is always
-      // registered before astro:page-load fires, even on first navigation to
-      // an artist page from a page that has no script of its own.
-      document.addEventListener('astro:page-load', () => {
+      // Artist photo slideshow — lives in layout so the listener survives
+      // View Transitions navigation. Also runs immediately to catch the case
+      // where astro:page-load has already fired before this module executes
+      // (can happen on direct URL visits in production builds).
+      function initArtistSlideshow() {
         const wrap = document.querySelector<HTMLElement>('[data-slideshow][data-artist]');
         if (!wrap) return;
         const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
         if (imgs.length <= 1) return;
-        // Replace buttons to clear any stale listeners from previous navigations.
         const oldPrev = wrap.querySelector('.nav-prev');
         const oldNext = wrap.querySelector('.nav-next');
         if (!oldPrev || !oldNext) return;
+        // Clone to clear any stale listeners from previous runs.
         const prev = oldPrev.cloneNode(true) as HTMLElement;
         const next = oldNext.cloneNode(true) as HTMLElement;
         oldPrev.replaceWith(prev);
@@ -122,7 +123,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
         };
         prev.addEventListener('click', () => show((current - 1 + imgs.length) % imgs.length));
         next.addEventListener('click', () => show((current + 1) % imgs.length));
-      });
+      }
+
+      initArtistSlideshow();
+      document.addEventListener('astro:page-load', initArtistSlideshow);
     </script>
   </body>
 </html>
