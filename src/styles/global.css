@@ -106,6 +106,13 @@ body {
   color: var(--color-primary);
 }
 
+/* Section with a primary button centered below content */
+.btn-section {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(60px, 14vw, 200px);
+}
+
 /* Primary button */
 .primary-btn {
   font-family: "Space Mono", monospace;

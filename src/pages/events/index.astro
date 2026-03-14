@@ -208,7 +208,7 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
 
   .event-name {
     font-family: "Space Mono", monospace;
-    font-size: 24px;
+    font-size: 18px;
     font-weight: 700;
     color: var(--color-bg);
     text-transform: uppercase;
@@ -227,11 +227,11 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
 
   .event-description {
     font-family: "Space Mono", monospace;
-    font-size: 18px;
+    font-size: 16px;
     font-weight: 400;
     color: var(--color-bg);
     margin: 0;
-    line-height: 1.7;
+    line-height: 1.6;
   }
 
   .event-icons {
@@ -246,6 +246,8 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     .event-icons {
       padding: 0 0 15px 0;
     }
+    .event-name        { font-size: 24px; }
+    .event-description { font-size: 18px; line-height: 1.7; }
   }
 
   .event-link {
