@@ -85,6 +85,12 @@ body {
   }
 }
 
+@media (max-width: 699px) {
+  body:has(#cart-float-btn:not([hidden])) .bg-pattern {
+    bottom: 56px;
+  }
+}
+
 /* Page main */
 .main {
   padding: clamp(24px, 5vw, 80px) 16px clamp(80px, 17vw, 250px);

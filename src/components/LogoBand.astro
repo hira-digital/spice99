@@ -30,7 +30,13 @@ const repeat = 12;
   .logo-track {
     display: flex;
     will-change: transform;
-    animation: logoband 100s linear infinite;
+    animation: logoband 50s linear infinite;
+  }
+
+  @media (max-width: 699px) {
+    .logo-track {
+      animation-duration: 17s;
+    }
   }
 
   @keyframes logoband {
