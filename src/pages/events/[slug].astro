@@ -48,7 +48,7 @@ const isPast = event.date && event.date < threshold;
 
 const formatDate = (d: string) => {
   if (!d || d.length !== 8) return d;
-  return `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(2, 4)}`;
+  return `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`;
 };
 ---
 
