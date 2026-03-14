@@ -5,26 +5,33 @@ Webbplats för Spice Recordings, ett skivbolag och klubb i Stockholm.
 - **Adress:** Götgatan 99, 116 62 Stockholm
 - **Kontakt:** spice99@gmail.com
 - **Öppettider klubb:** 21:00–03:00
+- **Live:** [spice99.world](https://spice99.world) (Netlify)
+- **CMS:** [cms.spice99.world](https://cms.spice99.world) (WordPress, Oderland)
 
 ## Stack
 
 - [Astro 5](https://astro.build) — statisk site generator
 - [Tailwind CSS v4](https://tailwindcss.com) — styling
-- [WordPress](https://wordpress.org) — headless CMS via REST API (under utveckling)
-- [Shopify Storefront API](https://shopify.dev/docs/api/storefront) — shop (planerad)
+- [WordPress](https://wordpress.org) — headless CMS via REST API
+- [Shopify Storefront API](https://shopify.dev/docs/api/storefront) — shop
 - **Hosting:** Netlify (frontend) + Oderland (WordPress)
+- **Versionskontroll:** GitHub (`main` = produktion, `develop` = preview)
 
 ## Sidor
 
-| Rutt             | Sida                                              |
-| ---------------- | ------------------------------------------------- |
-| `/`              | Startsida — tre kolumner: Merch, Releases, Events |
-| `/label`         | Lista över releases med accordion                 |
-| `/label/[slug]`  | Enskild release                                   |
-| `/events`        | Events grupperade per datum                       |
-| `/artist`        | Artistgrid                                        |
-| `/artist/[slug]` | Artistsida med bildspel                           |
-| `/shop`          | Platshållare — länk till Shopify                  |
+| Rutt                  | Sida                                              | Status       |
+| --------------------- | ------------------------------------------------- | ------------ |
+| `/`                   | Startsida — tre kolumner: Merch, Releases, Events | Klar         |
+| `/label`              | Lista över releases med accordion per år          | Klar         |
+| `/label/[slug]`       | Enskild release med tracklist, pressrelease m.m.  | Klar         |
+| `/events`             | Kommande events grupperade per datum              | Klar         |
+| `/events/previous`    | Tidigare events                                   | Klar         |
+| `/events/[slug]`      | Enskilt event                                     | Klar         |
+| `/artist`             | Artistgrid                                        | Klar         |
+| `/artist/[slug]`      | Artistsida med bildspel, bio, diskografi          | Klar         |
+| `/shop`               | Shopify-integration — produktgrid med filter      | Klar         |
+| `/shop/[handle]`      | Produktsida                                       | Klar         |
+| `/privacy-policy`     | Integritetspolicy                                 | Klar         |
 
 ## Komma igång
 
@@ -35,6 +42,13 @@ npm run dev
 
 Öppna [localhost:4321](http://localhost:4321) i webbläsaren.
 
+Miljövariabler behövs för Shopify — skapa en `.env`-fil:
+
+```
+PUBLIC_SHOPIFY_STORE_DOMAIN=din-butik.myshopify.com
+PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN=din-token
+```
+
 ## Kommandon
 
 | Kommando          | Beskrivning                             |
@@ -43,9 +57,30 @@ npm run dev
 | `npm run build`   | Bygger produktionssajten till `./dist/` |
 | `npm run preview` | Förhandsgranskar bygget lokalt          |
 
+## Arkitektur
+
+### Datakällor
+
+- **WordPress REST API** — releases, artists, events hämtas via `fetch()` i varje page
+- **Mock-fallback** — om WordPress inte svarar används lokal mockdata från `src/data/`
+- **Shopify Storefront API** — produkter och kundvagn via `src/lib/shopify.ts`
+
+### Mockdata-mönster
+
+Mockdata exporteras alltid som funktion (inte array) för att undvika mutationsbuggar med Vites modulcache:
+
+```ts
+const _data = [...];
+export const mockData = () => [..._data];
+```
+
+### Datumformat
+
+Datum lagras som `YYYYMMDD`-sträng internt (för sortering/jämförelse) och visas som `DD/MM/YYYY` via `formatDate()`.
+
 ## Design
 
-Design av Maja. Designfiler (PDF + PNG) finns i `public/design/`.
+Design av Maja. Designfiler (PDF + PNG) finns i `design/`.
 
 ### Färger
 
@@ -67,23 +102,33 @@ Design av Maja. Designfiler (PDF + PNG) finns i `public/design/`.
 ```
 src/
   components/
-    Ticker.astro       Scrollande röd ticker längst upp
-    LogoBand.astro     Scrollande logotypband
-    Nav.astro          Huvudnavigation
-    Footer.astro       Sidfot
+    Cart.astro           Slide-in kundvagn (Shopify)
+    Footer.astro         Sidfot
+    LogoBand.astro       Scrollande logotypband
+    Nav.astro            Huvudnavigation
+    ProtectedEmail.astro E-postadress skyddad mot spamskördare
+    SEO.astro            Meta-taggar och Open Graph
+    Ticker.astro         Scrollande röd ticker längst upp
+  data/
+    mockArtists.ts       Mockdata för artister
+    mockEvents.ts        Mockdata för events (20 st)
+    mockReleases.ts      Mockdata för releases
   layouts/
-    layout.astro       Gemensam layout för alla sidor
+    layout.astro         Gemensam layout för alla sidor
+  lib/
+    shopify.ts           Shopify Storefront API-klient
   pages/
     index.astro
-    label/
-    events/
-    artist/
-    shop/
+    label/               index.astro, [slug].astro
+    events/              index.astro, previous.astro, [slug].astro
+    artist/              index.astro, [slug].astro
+    shop/                index.astro, [handle].astro
+    privacy-policy.astro
   styles/
-    global.css
+    global.css           CSS-variabler, globala klasser
 public/
-  fonts/               Dirty Bleed Display
-  icons/               SVG-ikoner (Instagram, Bandcamp, Spotify)
-  images/              Bilder (artists, releases, home, logos)
-  design/              Designfiler från Maja
+  fonts/                 Dirty Bleed Display
+  icons/                 SVG-ikoner (Instagram, Bandcamp, Spotify)
+  images/                Bilder (artists, releases, home, logos)
+design/                  Designfiler från Maja
 ```

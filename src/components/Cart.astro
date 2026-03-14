@@ -188,7 +188,11 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
       floatBtn.hidden = false;
       floatCount.textContent = totalCount;
       floatBtn.setAttribute('aria-label', `Open cart, ${totalCount} ${totalCount === 1 ? 'item' : 'items'}`);
-      document.body.style.paddingBottom = window.innerWidth < 700 ? `${floatBtn.offsetHeight}px` : '';
+      // Defer reading offsetHeight until after the browser has laid out the
+      // newly-visible button (it was hidden, so height is 0 in the same tick).
+      requestAnimationFrame(() => {
+        document.body.style.paddingBottom = window.innerWidth < 700 ? `${floatBtn.offsetHeight}px` : '';
+      });
     }
 
     itemsEl.querySelectorAll('.qty-minus').forEach(btn => {
@@ -256,7 +260,13 @@ const token = import.meta.env.PUBLIC_SHOPIFY_TOKEN;
       const t = e.target;
       if (t.closest('#cart-close'))     { closeCart(); return; }
       if (t.id === 'cart-overlay')      { closeCart(); return; }
-      if (t.closest('#cart-float-btn')) { openCart();  return; }
+      if (t.closest('#cart-float-btn')) {
+        // Re-fetch cart data when opening — guards against the race where
+        // restoreCart() hasn't completed yet when the user taps the button.
+        if (cartId) restoreCart();
+        openCart();
+        return;
+      }
     });
 
     document.addEventListener('cart:add', async (e) => {
