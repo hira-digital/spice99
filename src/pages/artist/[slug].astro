@@ -355,22 +355,18 @@ const hasMultiplePhotos = artist.photos?.length > 1;
   }
 </style>
 
-<script is:inline>
-  (function () {
-    var wrap = document.querySelector('[data-slideshow]');
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
     if (!wrap) return;
-    var imgs = wrap.querySelectorAll('img[data-index]');
+    const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
     if (imgs.length <= 1) return;
-    var current = 0;
-    function show(index) {
-      imgs.forEach(function (img, i) { img.style.display = i === index ? '' : 'none'; });
+    let current = 0;
+    const show = (index: number) => {
+      imgs.forEach((img, i) => { img.style.display = i === index ? '' : 'none'; });
       current = index;
-    }
-    wrap.querySelector('.nav-prev').addEventListener('click', function () {
-      show((current - 1 + imgs.length) % imgs.length);
-    });
-    wrap.querySelector('.nav-next').addEventListener('click', function () {
-      show((current + 1) % imgs.length);
-    });
-  })();
+    };
+    wrap.querySelector('.nav-prev')?.addEventListener('click', () => show((current - 1 + imgs.length) % imgs.length));
+    wrap.querySelector('.nav-next')?.addEventListener('click', () => show((current + 1) % imgs.length));
+  });
 </script>
