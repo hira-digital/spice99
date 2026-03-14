@@ -3,6 +3,12 @@ import Layout from '../../layouts/layout.astro'
 import { mockEvents } from '../../data/mockEvents'
 
 let events = mockEvents();
+let yoastHead: string | null = null;
+
+try {
+  const pageRes = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=events`);
+  if (pageRes.ok) { const [p] = await pageRes.json(); yoastHead = p?.yoast_head ?? null; }
+} catch {}
 
 // Normaliserar ACF-datum till YYYYMMDD oavsett vilket format ACF returnerar
 const normalizeDate = (raw: string | null): string | null => {
@@ -66,7 +72,7 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
 }));
 ---
 
-<Layout title="Events" description="Upcoming events at Spice Recordings — Götgatan 99, Stockholm. Club nights, live acts, and more.">
+<Layout title="Events" description="Upcoming events at Spice Recordings — Götgatan 99, Stockholm. Club nights, live acts, and more." yoastHead={yoastHead}>
   <main class="main">
     <h1 class="sr-only">Events</h1>
 

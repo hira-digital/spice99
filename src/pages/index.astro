@@ -9,6 +9,7 @@ let merchSrc: string | null = null
 let releasesSrc: string | null = null
 let eventsSrc: string | null = null
 let communityUrl: string = '#'
+let yoastHead: string | null = null
 
 try {
   const res = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=startpage&acf_format=standard`)
@@ -18,11 +19,12 @@ try {
     releasesSrc  = page?.acf?.home_releases_image?.sizes?.large ?? page?.acf?.home_releases_image?.url ?? null
     eventsSrc    = page?.acf?.home_events_image?.sizes?.large   ?? page?.acf?.home_events_image?.url   ?? null
     communityUrl = page?.acf?.community_url || '#'
+    yoastHead    = page?.yoast_head ?? null
   }
 } catch {}
 ---
 
-<Layout title="Start" description="Spice Recordings — record label and club at Götgatan 99 in Stockholm. Releases, events and merchandise.">
+<Layout title="Start" description="Spice Recordings — record label and club at Götgatan 99 in Stockholm. Releases, events and merchandise." yoastHead={yoastHead}>
   <main class="main">
 
     <!-- Tre kolumner: Merch, Releases, Events -->

@@ -24,6 +24,7 @@ export async function getStaticPaths() {
           wiki: a.acf.wiki ?? null,
           buyDigital: a.acf.buy_digital ?? null,
           merch: a.acf.merch ?? null,
+          yoastHead: a.yoast_head ?? null,
         }));
       }
     }
@@ -39,7 +40,7 @@ const { artist } = Astro.props;
 const hasMultiplePhotos = artist.photos?.length > 1;
 ---
 
-<Layout title={`${artist.name} — Artist`}>
+<Layout title={`${artist.name} — Artist`} yoastHead={artist.yoastHead}>
   <main class="main">
 
     <div class="artist-layout">

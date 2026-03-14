@@ -3,6 +3,12 @@ import Layout from '../../layouts/layout.astro'
 import { mockArtists } from '../../data/mockArtists'
 
 let artists = mockArtists();
+let yoastHead: string | null = null;
+
+try {
+  const pageRes = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=artist`);
+  if (pageRes.ok) { const [p] = await pageRes.json(); yoastHead = p?.yoast_head ?? null; }
+} catch {}
 
 try {
   const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
@@ -22,7 +28,7 @@ try {
 } catch {}
 ---
 
-<Layout title="Artist" description="Artists on Spice Recordings — Stockholm underground label.">
+<Layout title="Artist" description="Artists on Spice Recordings — Stockholm underground label." yoastHead={yoastHead}>
   <main class="main">
     <h1 class="sr-only">Artists</h1>
 
