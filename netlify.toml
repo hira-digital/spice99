@@ -5,6 +5,12 @@
 [build.environment]
   NODE_VERSION = "20"
 
+[context.branch-deploy.headers]
+  X-Robots-Tag = "noindex, nofollow"
+
+[context.deploy-preview.headers]
+  X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/*"
   [headers.values]
