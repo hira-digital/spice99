@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import s99emblem from '../assets/images/logos/s99-emblem.png';
-import ProtectedEmail from './ProtectedEmail.astro';
 ---
 
 <footer>
@@ -11,9 +10,8 @@ import ProtectedEmail from './ProtectedEmail.astro';
       <Image src={s99emblem} alt="S99 emblem" class="footer-logo" />
       <div class="footer-text">
         <span>SPICE 99</span>
-        <ProtectedEmail user="club" domain="spice99.world" />
-        <ProtectedEmail user="label" domain="spice99.world" />
-        <span>Götgatan 99, 116 62</span>
+        <span>Club: Götgatan 99, 116 62</span>
+        <a href="/about" class="privacy-link">About</a>
         <a href="/privacy-policy" class="privacy-link">Privacy Policy</a>
       </div>
     </div>

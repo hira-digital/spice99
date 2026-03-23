@@ -28,6 +28,8 @@ export async function getStaticPaths() {
           wiki: a.acf.wiki ?? null,
           buyDigital: a.acf.buy_digital ?? null,
           merch: a.acf.merch ?? null,
+          stream: a.acf.stream ?? null,
+          shop: a.acf.shop ?? null,
           yoastHead: a.yoast_head ?? null,
         }));
       }
@@ -90,6 +92,8 @@ const hasMultiplePhotos = artist.photos?.length > 1;
             {artist.wiki && <a href={artist.wiki} target="_blank" rel="noopener noreferrer" class="artist-link">Wiki</a>}
             {artist.buyDigital && <a href={artist.buyDigital} target="_blank" rel="noopener noreferrer" class="artist-link">Buy Digital</a>}
             {artist.merch && <a href={artist.merch} target="_blank" rel="noopener noreferrer" class="artist-link">Merch</a>}
+            {artist.stream && <a href={artist.stream} target="_blank" rel="noopener noreferrer" class="artist-link">Stream</a>}
+            {artist.shop && <a href={artist.shop} target="_blank" rel="noopener noreferrer" class="artist-link">Shop</a>}
           </div>
 
           <div class="social-icons">

@@ -104,7 +104,7 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
                     <a href={`/artist/${artistSlug}`} class="release-artist" onclick="event.stopPropagation()">({release.artist})</a>
                     <span class="release-catalog">({release.catalog})</span>
                   </button>
-                  <a href={`/label/${release.id}`} class="release-thumb" aria-label={`View ${release.artist} release`}>
+                  <a href={`/artist/${artistSlug}`} class="release-thumb" aria-label={`View ${release.artist}`}>
                     {release.images?.length
                       ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
                       : <div class="thumb-placeholder"></div>
@@ -138,6 +138,7 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
                         )}
                       </div>
                       <div class="detail-links">
+                        <a href={`/label/${release.id}`} class="meta-link">View release page →</a>
                         {release.stream && <a href={release.stream} class="meta-link">Stream</a>}
                         {release.buyDigital && <a href={release.buyDigital} class="meta-link">Buy digital</a>}
                         {release.shop && <a href={release.shop} class="meta-link">Shop</a>}
@@ -180,7 +181,7 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
                 <a href={`/artist/${artistSlug}`} class="upcoming-release-artist" onclick="event.stopPropagation()">({release.artist})</a>
                 <span class="upcoming-release-catalog">({release.catalog})</span>
               </button>
-              <a href={`/label/${release.id}`} class="upcoming-release-thumb" aria-label={`View ${release.artist} release`}>
+              <a href={`/artist/${artistSlug}`} class="upcoming-release-thumb" aria-label={`View ${release.artist}`}>
                 {release.images?.length
                   ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
                   : <div class="thumb-placeholder"></div>

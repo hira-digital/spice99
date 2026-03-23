@@ -20,6 +20,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: null,
+    stream: null,
+    shop: null,
   },
   {
     id: 'cold-wire',
@@ -41,6 +43,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: 'https://example.com',
+    stream: null,
+    shop: null,
   },
   {
     id: 'phantom',
@@ -63,6 +67,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: null,
+    stream: null,
+    shop: null,
   },
   {
     id: 'zero-signal',
@@ -83,6 +89,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: null,
+    stream: null,
+    shop: null,
   },
   {
     id: 'svart-is',
@@ -102,6 +110,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: null,
+    stream: null,
+    shop: null,
   },
   {
     id: 'gra-vag',
@@ -122,6 +132,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: null,
+    stream: null,
+    shop: null,
   },
   {
     id: 'dead-channel',
@@ -143,6 +155,8 @@ const _mockArtists = [
     wiki: 'https://en.wikipedia.org',
     buyDigital: 'https://bandcamp.com',
     merch: 'https://example.com',
+    stream: null,
+    shop: null,
   },
   {
     id: 'kollaps',
@@ -163,6 +177,8 @@ const _mockArtists = [
     wiki: null,
     buyDigital: 'https://bandcamp.com',
     merch: null,
+    stream: null,
+    shop: null,
   },
 ];
 

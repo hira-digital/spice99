@@ -1,6 +1,6 @@
 ---
 const text = "Spice 99 — Götgatan 99 / Ons 21–03 / Fre 21–03 / Lör 21–03 /";
-const repeat = 60;
+const repeat = 20;
 ---
 
 <div class="ticker-wrap">
@@ -29,6 +29,7 @@ const repeat = 60;
     display: flex;
     white-space: nowrap;
     will-change: transform;
+    transform: translateZ(0);
     animation: marquee 300s linear infinite;
   }
 
