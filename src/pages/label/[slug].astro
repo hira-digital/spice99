@@ -38,6 +38,7 @@ const normalizeDate = (raw: string | null): string => {
 
 const release = isWP ? {
   artist: raw.acf.artist ?? raw.title.rendered,
+  artistSlug: raw.acf.artist_slug ?? null,
   catalog: raw.acf.catalog ?? '',
   title: raw.title.rendered,
   format: raw.acf.format ?? '',
@@ -79,7 +80,10 @@ const isUpcoming = release.date > today;
     <ul class="release-list">
       <li class="release-item">
         <div class={isUpcoming ? "release-row upcoming" : "release-row active"}>
-          <span class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</span>
+          {(release as any).artistSlug
+            ? <a href={`/artist/${(release as any).artistSlug}`} class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</a>
+            : <span class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</span>
+          }
           <span class={isUpcoming ? "release-catalog upcoming-catalog" : "release-catalog"}>({release.catalog})</span>
           <div class="release-thumb">
             {release.images.length > 0
@@ -124,6 +128,12 @@ const isUpcoming = release.date > today;
                 {release.buyDigital && <a href={release.buyDigital} class="meta-link">Buy digital</a>}
                 {release.shop && <a href={release.shop} class="meta-link">Shop</a>}
               </div>
+
+              {release.stream && release.stream.includes('bandcamp.com') && (
+                <div class="bandcamp-embed">
+                  <iframe src={release.stream} seamless style="border:0; width:100%; height:120px;"></iframe>
+                </div>
+              )}
 
               <div class="social-icons">
                 {release.instagram && <a href={release.instagram}><img src="/icons/instagram.svg" alt="Instagram" /></a>}
@@ -256,6 +266,11 @@ const isUpcoming = release.date > today;
     font-family: "Space Mono", monospace;
     font-size: 16px;
     color: var(--color-text);
+    text-decoration: none;
+  }
+
+  a.release-artist:hover {
+    text-decoration: underline;
   }
 
   .release-thumb {

@@ -1,6 +1,6 @@
 ---
-const text = "Spice99 Götgatan 99 21:00-03:00 /";
-const repeat = 12;
+const text = "Spice 99 — Götgatan 99 / Ons 21–03 / Fre 21–03 / Lör 21–03 /";
+const repeat = 60;
 ---
 
 <div class="ticker-wrap">
@@ -29,6 +29,18 @@ const repeat = 12;
     display: flex;
     white-space: nowrap;
     will-change: transform;
+    animation: marquee 300s linear infinite;
+  }
+
+  @media (max-width: 699px) {
+    .ticker-track {
+      animation-duration: 100s;
+    }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
   }
 
   .ticker-set {
@@ -46,28 +58,3 @@ const repeat = 12;
     flex-shrink: 0;
   }
 </style>
-
-<script>
-  import { gsap } from 'gsap';
-
-  let savedTime = 0;
-
-  document.addEventListener('astro:before-swap', () => {
-    const track = document.querySelector<HTMLElement>('.ticker-track');
-    if (!track) return;
-    const tweens = gsap.getTweensOf(track);
-    if (tweens.length) savedTime = tweens[0].time();
-  });
-
-  document.addEventListener('astro:page-load', () => {
-    const track = document.querySelector<HTMLElement>('.ticker-track');
-    if (!track) return;
-    gsap.killTweensOf(track);
-    const duration = window.matchMedia('(max-width: 699px)').matches ? 20 : 60;
-    const tween = gsap.fromTo(track,
-      { xPercent: 0 },
-      { xPercent: -50, duration, ease: 'none', repeat: -1 }
-    );
-    if (savedTime > 0) tween.time(savedTime % duration);
-  });
-</script>

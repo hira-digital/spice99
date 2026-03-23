@@ -29,6 +29,7 @@ export const ALL_PRODUCTS_QUERY = `
               currencyCode
             }
           }
+          vendor
           featuredImage {
             url
             altText

@@ -1,0 +1,111 @@
+---
+import Layout from '../layouts/layout.astro'
+import ProtectedEmail from '../components/ProtectedEmail.astro'
+---
+
+<Layout title="About" description="About Spice 99 — send your demo, perform at the club, or get in touch.">
+  <main class="main">
+
+    <section class="about-section">
+      <h2 class="section-title">Send your demo</h2>
+      <p class="section-text">
+        We're always open to hearing new music. If you make electronic music and feel it fits the Spice 99 aesthetic, send us your demo. Include a short bio and links to your work.
+      </p>
+      <p class="section-text">
+        Contact: <ProtectedEmail user="label" domain="spice99.world" />
+      </p>
+    </section>
+
+    <section class="about-section">
+      <h2 class="section-title">Booking / Perform at Spice 99 Club</h2>
+      <p class="section-text">
+        Are you a DJ or live act interested in performing at Spice 99? We book artists who push underground electronic music forward. Send us a mix, links to your sets, and a brief introduction.
+      </p>
+      <p class="section-text">
+        Contact: <ProtectedEmail user="club" domain="spice99.world" />
+      </p>
+    </section>
+
+    <section class="about-section">
+      <h2 class="section-title">Contact</h2>
+      <ul class="contact-list">
+        <li class="contact-row">
+          <span class="contact-role">Label / A&R</span>
+          <ProtectedEmail user="label" domain="spice99.world" />
+        </li>
+        <li class="contact-row">
+          <span class="contact-role">Club / Booking</span>
+          <ProtectedEmail user="club" domain="spice99.world" />
+        </li>
+        <li class="contact-row">
+          <span class="contact-role">General</span>
+          <ProtectedEmail user="spice99" domain="gmail.com" />
+        </li>
+      </ul>
+    </section>
+
+  </main>
+</Layout>
+
+<style>
+  .about-section {
+    margin-bottom: 56px;
+    padding-bottom: 40px;
+    border-bottom: 1px solid var(--color-primary);
+  }
+
+  .about-section:last-child {
+    border-bottom: none;
+  }
+
+  .section-title {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin: 0 0 20px;
+  }
+
+  .section-text {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-text);
+    line-height: 1.7;
+    margin: 0 0 12px;
+    max-width: 680px;
+  }
+
+  .contact-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .contact-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  @media (min-width: 700px) {
+    .contact-row {
+      flex-direction: row;
+      gap: 24px;
+      align-items: baseline;
+    }
+  }
+
+  .contact-role {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--color-primary);
+    min-width: 180px;
+  }
+</style>

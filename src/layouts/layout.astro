@@ -11,7 +11,7 @@ import Cart from '../components/Cart.astro'
 import thornecrown from '../assets/images/logos/thornecrown.png'
 
 const { title, description, yoastHead, hideCart } = Astro.props
-const siteName = 'Spice Recordings'
+const siteName = 'Spice 99'
 const fullTitle = `${title} — ${siteName}`
 const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
@@ -77,7 +77,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
         const el = document.querySelector<HTMLElement>(".bg-pattern");
         if (!el) return;
         gsap.killTweensOf(el);
-        gsap.set(el, { x: "40%", y: "40%" });
+        gsap.set(el, { x: "40%", y: "40%", scale: 0.7 });
         gsap.to(el, { rotation: 360, duration: 80, ease: "none", repeat: -1 });
       });
     </script>

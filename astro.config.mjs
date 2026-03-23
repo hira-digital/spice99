@@ -17,4 +17,9 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: 'hover',
   },
+  redirects: {
+    '/events': '/club',
+    '/events/previous': '/club/previous',
+    '/events/[slug]': '/club/[slug]',
+  },
 });

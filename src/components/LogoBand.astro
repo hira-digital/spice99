@@ -1,5 +1,5 @@
 ---
-const repeat = 12;
+const repeat = 30;
 ---
 
 <a href="/" class="logo-band" aria-label="Go to home page">
@@ -30,6 +30,18 @@ const repeat = 12;
   .logo-track {
     display: flex;
     will-change: transform;
+    animation: logo-marquee 200s linear infinite;
+  }
+
+  @media (max-width: 699px) {
+    .logo-track {
+      animation-duration: 70s;
+    }
+  }
+
+  @keyframes logo-marquee {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
   }
 
   .logo-set {
@@ -46,28 +58,3 @@ const repeat = 12;
     padding: 0 16px;
   }
 </style>
-
-<script>
-  import { gsap } from 'gsap';
-
-  let savedTime = 0;
-
-  document.addEventListener('astro:before-swap', () => {
-    const track = document.querySelector<HTMLElement>('.logo-track');
-    if (!track) return;
-    const tweens = gsap.getTweensOf(track);
-    if (tweens.length) savedTime = tweens[0].time();
-  });
-
-  document.addEventListener('astro:page-load', () => {
-    const track = document.querySelector<HTMLElement>('.logo-track');
-    if (!track) return;
-    gsap.killTweensOf(track);
-    const duration = window.matchMedia('(max-width: 699px)').matches ? 17 : 50;
-    const tween = gsap.fromTo(track,
-      { xPercent: -50 },
-      { xPercent: 0, duration, ease: 'none', repeat: -1 }
-    );
-    if (savedTime > 0) tween.time(savedTime % duration);
-  });
-</script>

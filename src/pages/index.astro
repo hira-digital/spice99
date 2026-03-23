@@ -8,7 +8,8 @@ import imgEventsFallback from '../assets/images/home/events.png'
 let merchSrc: string | null = null
 let releasesSrc: string | null = null
 let eventsSrc: string | null = null
-let communityUrl: string = '#'
+let newsletterUrl: string = '#'
+let whatsappUrl: string = '#'
 let yoastHead: string | null = null
 
 try {
@@ -18,53 +19,55 @@ try {
     merchSrc     = page?.acf?.home_merch_image?.sizes?.large    ?? page?.acf?.home_merch_image?.url    ?? null
     releasesSrc  = page?.acf?.home_releases_image?.sizes?.large ?? page?.acf?.home_releases_image?.url ?? null
     eventsSrc    = page?.acf?.home_events_image?.sizes?.large   ?? page?.acf?.home_events_image?.url   ?? null
-    communityUrl = page?.acf?.community_url || '#'
+    newsletterUrl = page?.acf?.newsletter_url || '#'
+    whatsappUrl   = page?.acf?.whatsapp_url   || '#'
     yoastHead    = page?.yoast_head ?? null
   }
 } catch {}
 ---
 
-<Layout title="Start" description="Spice Recordings — record label and club at Götgatan 99 in Stockholm. Releases, events and merchandise." yoastHead={yoastHead}>
+<Layout title="Home" description="Spice 99 — record label and club at Götgatan 99 in Stockholm. Releases, events and merchandise." yoastHead={yoastHead}>
   <main class="main">
 
-    <!-- Tre kolumner: Merch, Releases, Events -->
+    <!-- Tre kolumner: Label, Shop, Club -->
     <section class="columns">
-
-      <a href="/shop" class="column">
-        <div class="column-image-wrap">
-          {merchSrc
-            ? <img src={merchSrc} alt="" class="column-image" loading="eager" fetchpriority="high" />
-            : <Image src={imgMerchFallback} alt="" class="column-image" loading="eager" fetchpriority="high" />
-          }
-        </div>
-        <span class="column-label">MERCH</span>
-      </a>
 
       <a href="/label" class="column">
         <div class="column-image-wrap">
           {releasesSrc
-            ? <img src={releasesSrc} alt="" class="column-image" loading="lazy" />
-            : <Image src={imgReleasesFallback} alt="" class="column-image" loading="lazy" />
+            ? <img src={releasesSrc} alt="" class="column-image" loading="eager" fetchpriority="high" />
+            : <Image src={imgReleasesFallback} alt="" class="column-image" loading="eager" fetchpriority="high" />
           }
         </div>
-        <span class="column-label">RELEASES</span>
+        <span class="column-label">LABEL</span>
       </a>
 
-      <a href="/events" class="column">
+      <a href="/shop" class="column">
+        <div class="column-image-wrap">
+          {merchSrc
+            ? <img src={merchSrc} alt="" class="column-image" loading="lazy" />
+            : <Image src={imgMerchFallback} alt="" class="column-image" loading="lazy" />
+          }
+        </div>
+        <span class="column-label">SHOP</span>
+      </a>
+
+      <a href="/club" class="column">
         <div class="column-image-wrap">
           {eventsSrc
             ? <img src={eventsSrc} alt="" class="column-image" loading="lazy" />
             : <Image src={imgEventsFallback} alt="" class="column-image" loading="lazy" />
           }
         </div>
-        <span class="column-label">EVENTS</span>
+        <span class="column-label">CLUB</span>
       </a>
 
     </section>
 
     <!-- JOIN THE COMMUNITY -->
-    <section class="btn-section">
-      <a href={communityUrl} class="primary-btn">JOIN THE COMMUNITY</a>
+    <section class="btn-section community-btns">
+      <a href={newsletterUrl} class="primary-btn">JOIN NEWSLETTER</a>
+      <a href={whatsappUrl} class="primary-btn">JOIN WHATSAPP</a>
     </section>
 
   </main>
@@ -100,15 +103,15 @@ try {
     height: 100%;
   }
 
-  /* Mobil: Releases, Events, Merch */
-  a[href="/label"]  { order: 1; }
-  a[href="/events"] { order: 2; }
-  a[href="/shop"]   { order: 3; }
+  /* Mobil: Label (1), Shop (2), Club (3) */
+  a[href="/label"] { order: 1; }
+  a[href="/shop"]  { order: 2; }
+  a[href="/club"]  { order: 3; }
 
   @media (min-width: 700px) {
-    a[href="/shop"]   { order: unset; }
-    a[href="/label"]  { order: unset; }
-    a[href="/events"] { order: unset; }
+    a[href="/label"] { order: unset; }
+    a[href="/shop"]  { order: unset; }
+    a[href="/club"]  { order: unset; }
   }
 
   .column-image-wrap {
@@ -133,7 +136,10 @@ try {
     display: block;
   }
 
-
-
+  .community-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+  }
 </style>
-

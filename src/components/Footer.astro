@@ -1,7 +1,7 @@
 ---
-import ProtectedEmail from './ProtectedEmail.astro';
 import { Image } from 'astro:assets';
 import s99emblem from '../assets/images/logos/s99-emblem.png';
+import ProtectedEmail from './ProtectedEmail.astro';
 ---
 
 <footer>
@@ -10,8 +10,9 @@ import s99emblem from '../assets/images/logos/s99-emblem.png';
     <div class="footer-bottom">
       <Image src={s99emblem} alt="S99 emblem" class="footer-logo" />
       <div class="footer-text">
-        <span>SPICE RECORDINGS</span>
-        <ProtectedEmail user="spice99" domain="gmail.com" />
+        <span>SPICE 99</span>
+        <ProtectedEmail user="club" domain="spice99.world" />
+        <ProtectedEmail user="label" domain="spice99.world" />
         <span>Götgatan 99, 116 62</span>
         <a href="/privacy-policy" class="privacy-link">Privacy Policy</a>
       </div>
@@ -67,7 +68,6 @@ import s99emblem from '../assets/images/logos/s99-emblem.png';
     color: var(--color-footer);
     text-decoration: underline;
     text-align: right;
-    margin-top: 4px;
   }
 
   .privacy-link:hover {

@@ -12,16 +12,29 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
   currency: node.priceRange.minVariantPrice.currencyCode,
   image: node.featuredImage?.url ?? null,
   imageAlt: node.featuredImage?.altText ?? node.title,
+  vendor: node.vendor ?? '',
 }));
+
+// Unika artistnamn från vendor-fältet (sorterade A–Z)
+const artists = [...new Set(products.map(p => p.vendor).filter(Boolean))].sort();
 ---
 
 <Layout title="Shop">
   <main class="main">
 
     <div class="shop-header">
-      <!-- <button class="header-btn" id="filter-btn">FILTER</button> -->
       <button class="header-btn" id="search-btn">SEARCH</button>
+      <button class="header-btn" id="filter-btn">FILTER</button>
     </div>
+
+    {artists.length > 0 && (
+      <div id="filter-dropdown" class="filter-dropdown" hidden>
+        <button class="filter-option filter-option--active" data-vendor="">ALL</button>
+        {artists.map(artist => (
+          <button class="filter-option" data-vendor={artist}>{artist.toUpperCase()}</button>
+        ))}
+      </div>
+    )}
 
     <div id="search-box" class="search-box" hidden>
       <label for="search-input" class="sr-only">Search products</label>
@@ -38,7 +51,7 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
           ? `${Math.round(p.price)} SEK`
           : `${p.price.toFixed(2)} ${p.currency}`;
         return (
-          <li class="product-item" data-title={p.title.toLowerCase()}>
+          <li class="product-item" data-title={p.title.toLowerCase()} data-vendor={p.vendor.toLowerCase()}>
             <a href={`/shop/${p.handle}`} class="product-card">
               <div class="product-image-wrap">
                 {p.image
@@ -64,21 +77,54 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
 <script>
   document.addEventListener('astro:page-load', () => {
+    const filterBtn = document.getElementById('filter-btn');
+    const filterDropdown = document.getElementById('filter-dropdown') as HTMLDivElement;
+    const filterOptions = document.querySelectorAll<HTMLButtonElement>('.filter-option');
     const searchBtn = document.getElementById('search-btn');
     const searchBox = document.getElementById('search-box') as HTMLDivElement;
     const searchInput = document.getElementById('search-input') as HTMLInputElement;
     const items = document.querySelectorAll<HTMLLIElement>('.product-item');
 
+    let activeVendor = '';
+    let searchQuery = '';
+
+    function applyFilters() {
+      items.forEach(item => {
+        const matchesVendor = !activeVendor || item.dataset.vendor === activeVendor;
+        const matchesSearch = !searchQuery || item.dataset.title?.includes(searchQuery);
+        item.hidden = !(matchesVendor && matchesSearch);
+      });
+    }
+
+    // Filter toggle
+    filterBtn?.addEventListener('click', () => {
+      if (filterDropdown) filterDropdown.hidden = !filterDropdown.hidden;
+      searchBox.hidden = true;
+    });
+
+    // Filter options
+    filterOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        filterOptions.forEach(o => o.classList.remove('filter-option--active'));
+        option.classList.add('filter-option--active');
+        activeVendor = (option.dataset.vendor ?? '').toLowerCase();
+        const label = option.dataset.vendor ? option.textContent ?? 'FILTER' : 'FILTER';
+        if (filterBtn) filterBtn.textContent = option.dataset.vendor ? `FILTER: ${label}` : 'FILTER';
+        if (filterDropdown) filterDropdown.hidden = true;
+        applyFilters();
+      });
+    });
+
+    // Search toggle
     searchBtn?.addEventListener('click', () => {
       searchBox.hidden = !searchBox.hidden;
+      if (filterDropdown) filterDropdown.hidden = true;
       if (!searchBox.hidden) searchInput.focus();
     });
 
     searchInput?.addEventListener('input', () => {
-      const q = searchInput.value.toLowerCase();
-      items.forEach(item => {
-        item.hidden = !item.dataset.title?.includes(q);
-      });
+      searchQuery = searchInput.value.toLowerCase();
+      applyFilters();
     });
   });
 </script>
@@ -96,7 +142,8 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
 
   .shop-header {
     display: inline-flex;
-    flex-direction: column;
+    flex-direction: row;
+    gap: 32px;
   }
 
   .header-btn {
@@ -117,6 +164,31 @@ const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
   }
 
   .header-btn:hover { color: var(--color-text); }
+
+  .filter-dropdown {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 4px;
+  }
+
+  .filter-option {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-gray-light);
+    background: none;
+    border: none;
+    border-bottom: 1px solid var(--color-gray);
+    padding: 8px 0;
+    cursor: pointer;
+    text-align: left;
+    letter-spacing: 0.05em;
+  }
+
+  .filter-option:hover,
+  .filter-option--active {
+    color: var(--color-primary);
+  }
 
   .search-box {
     margin-bottom: 24px;

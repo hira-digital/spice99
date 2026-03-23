@@ -20,6 +20,10 @@ export async function getStaticPaths() {
           bandcamp: a.acf.bandcamp ?? null,
           spotify: a.acf.spotify ?? null,
           instagram: a.acf.instagram ?? null,
+          facebook: a.acf.facebook ?? null,
+          youtube: a.acf.youtube ?? null,
+          soundcloud: a.acf.soundcloud ?? null,
+          tiktok: a.acf.tiktok ?? null,
           webpage: a.acf.webpage ?? null,
           wiki: a.acf.wiki ?? null,
           buyDigital: a.acf.buy_digital ?? null,
@@ -67,7 +71,12 @@ const hasMultiplePhotos = artist.photos?.length > 1;
             {Array.isArray(artist.discography)
               ? <ul class="discography-list">
                   {artist.discography.map((item: any) => (
-                    <li class="body-text">{item.title} ({item.format}, {item.year}) — {item.catalog}</li>
+                    <li class="body-text">
+                      {item.slug
+                        ? <a href={`/label/${item.slug}`} class="discography-link">{item.title} ({item.format}, {item.year}) — {item.catalog}</a>
+                        : <>{item.title} ({item.format}, {item.year}) — {item.catalog}</>
+                      }
+                    </li>
                   ))}
                 </ul>
               : <p class="body-text">{artist.discography}</p>
@@ -97,6 +106,26 @@ const hasMultiplePhotos = artist.photos?.length > 1;
             {artist.spotify && (
               <a href={artist.spotify} target="_blank" rel="noopener noreferrer">
                 <img src="/icons/spotify.svg" alt="Spotify" class="icon" />
+              </a>
+            )}
+            {artist.facebook && (
+              <a href={artist.facebook} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/facebook.svg" alt="Facebook" class="icon" />
+              </a>
+            )}
+            {artist.youtube && (
+              <a href={artist.youtube} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/youtube.svg" alt="YouTube" class="icon" />
+              </a>
+            )}
+            {artist.soundcloud && (
+              <a href={artist.soundcloud} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/soundcloud.svg" alt="SoundCloud" class="icon" />
+              </a>
+            )}
+            {artist.tiktok && (
+              <a href={artist.tiktok} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/tiktok.svg" alt="TikTok" class="icon" />
               </a>
             )}
           </div>
@@ -292,6 +321,18 @@ const hasMultiplePhotos = artist.photos?.length > 1;
 
   .discography-list .body-text {
     margin: 0;
+  }
+
+  .discography-link {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .discography-link:hover {
+    color: var(--color-primary);
   }
 
   /* Länkrad + ikoner */
