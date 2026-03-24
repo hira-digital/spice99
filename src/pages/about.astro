@@ -1,15 +1,39 @@
 ---
 import Layout from '../layouts/layout.astro'
 import ProtectedEmail from '../components/ProtectedEmail.astro'
+
+let yoastHead: string | null = null;
+let acf = {
+  demo_title: 'Send your demo',
+  demo_text: "We're always open to hearing new music. If you make electronic music and feel it fits the Spice 99 aesthetic, send us your demo. Include a short bio and links to your work.",
+  booking_title: 'Booking / Perform at Spice 99 Club',
+  booking_text: 'Are you a DJ or live act interested in performing at Spice 99? We book artists who push underground electronic music forward. Send us a mix, links to your sets, and a brief introduction.',
+};
+
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=about&acf_format=standard`);
+  if (res.ok) {
+    const [page] = await res.json();
+    if (page) {
+      yoastHead = page.yoast_head ?? null;
+      acf = {
+        demo_title: page.acf?.demo_title || acf.demo_title,
+        demo_text: page.acf?.demo_text || acf.demo_text,
+        booking_title: page.acf?.booking_title || acf.booking_title,
+        booking_text: page.acf?.booking_text || acf.booking_text,
+      };
+    }
+  }
+} catch {}
 ---
 
-<Layout title="About" description="About Spice 99 — send your demo, perform at the club, or get in touch.">
+<Layout title="About" description="About Spice 99 — send your demo, perform at the club, or get in touch." yoastHead={yoastHead}>
   <main class="main">
 
     <section class="about-section">
-      <h2 class="section-title">Send your demo</h2>
+      <h2 class="section-title">{acf.demo_title}</h2>
       <p class="section-text">
-        We're always open to hearing new music. If you make electronic music and feel it fits the Spice 99 aesthetic, send us your demo. Include a short bio and links to your work.
+        {acf.demo_text}
       </p>
       <p class="section-text">
         Contact: <ProtectedEmail user="label" domain="spice99.world" />
@@ -17,9 +41,9 @@ import ProtectedEmail from '../components/ProtectedEmail.astro'
     </section>
 
     <section class="about-section">
-      <h2 class="section-title">Booking / Perform at Spice 99 Club</h2>
+      <h2 class="section-title">{acf.booking_title}</h2>
       <p class="section-text">
-        Are you a DJ or live act interested in performing at Spice 99? We book artists who push underground electronic music forward. Send us a mix, links to your sets, and a brief introduction.
+        {acf.booking_text}
       </p>
       <p class="section-text">
         Contact: <ProtectedEmail user="club" domain="spice99.world" />

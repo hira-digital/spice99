@@ -82,12 +82,11 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
 <Layout title="Label" yoastHead={yoastHead}>
   <main class="main">
 
-    <!-- Om Label -->
-    <section class="label-about">
-      <p class="label-description">
-        {labelDescription ?? 'Spice 99 is an independent record label based in Stockholm, dedicated to releasing underground electronic music. We work with artists who push boundaries and challenge conventions — from industrial and EBM to experimental techno and beyond.'}
-      </p>
-    </section>
+    {labelDescription && (
+      <section class="label-about">
+        <p class="label-description">{labelDescription}</p>
+      </section>
+    )}
 
     <h2 class="releases-header">RELEASES</h2>
 

@@ -10,7 +10,10 @@ import s99emblem from '../assets/images/logos/s99-emblem.png';
       <Image src={s99emblem} alt="S99 emblem" class="footer-logo" />
       <div class="footer-text">
         <span>SPICE 99</span>
-        <span>Club: Götgatan 99, 116 62</span>
+        <div class="addresses">
+          <span>Club: Götgatan 99, 116 62</span>
+          <span>Label: Björngårdsgatan 3, 118 52</span>
+        </div>
         <a href="/about" class="privacy-link">About</a>
         <a href="/privacy-policy" class="privacy-link">Privacy Policy</a>
       </div>
@@ -49,7 +52,7 @@ import s99emblem from '../assets/images/logos/s99-emblem.png';
   .footer-text {
     display: flex;
     flex-direction: column;
-    text-align: right;
+    text-align: left;
   }
 
   span {
@@ -60,12 +63,17 @@ import s99emblem from '../assets/images/logos/s99-emblem.png';
     letter-spacing: 0.02em;
   }
 
+  .addresses {
+    display: flex;
+    flex-direction: column;
+  }
+
   .privacy-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
     color: var(--color-footer);
     text-decoration: underline;
-    text-align: right;
+    text-align: left;
   }
 
   .privacy-link:hover {
