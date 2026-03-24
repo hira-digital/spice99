@@ -159,6 +159,7 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
   .event-image {
     grid-column: 1 / -1;
     grid-row: 1;
+    padding: 10px;
   }
 
   .event-time {
@@ -288,7 +289,6 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     display: block;
     aspect-ratio: 9 / 16;
     object-fit: cover;
-    padding: 15px;
   }
 
   @media (min-width: 700px) {
