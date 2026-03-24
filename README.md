@@ -49,6 +49,36 @@ PUBLIC_SHOPIFY_STORE_DOMAIN=din-butik.myshopify.com
 PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN=din-token
 ```
 
+## Deploy
+
+Netlify bygger och deployer automatiskt när du pushar till GitHub. Inget manuellt bygge behövs.
+
+| Branch | Miljö | URL |
+|---|---|---|
+| `develop` | Preview | Netlify preview-URL (se Netlify-dashboarden) |
+| `main` | Produktion | spice99.world |
+
+### Deploy till develop (preview)
+
+```bash
+git add .
+git commit -m "Din commit-beskrivning"
+git push origin develop
+```
+
+### Deploy till main (produktion)
+
+När du är nöjd med ändringarna i `develop`:
+
+```bash
+git checkout main
+git merge develop
+git push origin main
+git checkout develop
+```
+
+Netlify bygger automatiskt och publicerar till spice99.world inom någon minut.
+
 ## Kommandon
 
 | Kommando          | Beskrivning                             |
