@@ -16,6 +16,12 @@ const normalizeDate = (raw: string | null): string => {
 const toArtistSlug = (name: string) =>
   name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
 
+const parseArtistSlug = (raw: string | null): string | null => {
+  if (!raw) return null;
+  try { return new URL(raw).pathname.replace(/^\/artists\//, '').replace(/\/$/, ''); } catch {}
+  return raw;
+};
+
 let releases = mockReleases;
 let upcoming = mockUpcoming;
 let labelDescription: string | null = null;
@@ -38,7 +44,7 @@ try {
       const allReleases = data.map((r: any) => ({
         id: r.slug,
         artist: r.acf.artist ?? r.title.rendered,
-        artistSlug: r.acf.artist_slug ?? null,
+        artistSlug: parseArtistSlug(r.acf.artist_slug ?? null),
         catalog: r.acf.catalog ?? '',
         images: Array.isArray(r.acf.images) ? r.acf.images.map((img: any) => img.url) : [],
         title: r.title.rendered,
