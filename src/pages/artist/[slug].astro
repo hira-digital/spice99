@@ -23,7 +23,7 @@ const artist = {
   instagram: raw.acf.instagram ?? null,
   bandcamp: raw.acf.bandcamp ?? null,
   spotify: raw.acf.spotify ?? null,
-  images: (raw.acf.photo ?? []).map((img: any) => img.url),
+  images: Array.isArray(raw.acf.photo) ? raw.acf.photo.map((img: any) => img.url) : [],
 };
 ---
 
