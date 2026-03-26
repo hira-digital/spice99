@@ -3,20 +3,22 @@ import Layout from '../../layouts/layout.astro'
 import { shopifyFetch, ALL_PRODUCTS_QUERY } from '../../lib/shopify'
 
 const { data } = await shopifyFetch(ALL_PRODUCTS_QUERY);
-const products = (data?.products?.edges ?? []).map(({ node }: any) => ({
-  id: node.id,
-  title: node.title,
-  handle: node.handle,
-  available: node.availableForSale,
-  price: parseFloat(node.priceRange.minVariantPrice.amount),
-  currency: node.priceRange.minVariantPrice.currencyCode,
-  image: node.featuredImage?.url ?? null,
-  imageAlt: node.featuredImage?.altText ?? node.title,
-  vendor: node.vendor ?? '',
-}));
+const products = (data?.products?.edges ?? [])
+  .filter(({ node }: any) => (node.tags ?? []).includes('s99'))
+  .map(({ node }: any) => ({
+    id: node.id,
+    title: node.title,
+    handle: node.handle,
+    available: node.availableForSale,
+    price: parseFloat(node.priceRange.minVariantPrice.amount),
+    currency: node.priceRange.minVariantPrice.currencyCode,
+    image: node.featuredImage?.url ?? null,
+    imageAlt: node.featuredImage?.altText ?? node.title,
+    tags: (node.tags ?? []) as string[],
+  }));
 
-// Unika artistnamn från vendor-fältet (sorterade A–Z)
-const artists = [...new Set(products.map(p => p.vendor).filter(Boolean))].sort();
+// Unika taggar från alla produkter (sorterade A–Z)
+const tags = [...new Set(products.flatMap(p => p.tags))].sort();
 ---
 
 <Layout title="Shop">
@@ -27,11 +29,11 @@ const artists = [...new Set(products.map(p => p.vendor).filter(Boolean))].sort()
       <button class="header-btn" id="filter-btn">FILTER</button>
     </div>
 
-    {artists.length > 0 && (
+    {tags.length > 0 && (
       <div id="filter-dropdown" class="filter-dropdown" hidden>
-        <button class="filter-option filter-option--active" data-vendor="">ALL</button>
-        {artists.map(artist => (
-          <button class="filter-option" data-vendor={artist}>{artist.toUpperCase()}</button>
+        <button class="filter-option filter-option--active" data-tag="">ALL</button>
+        {tags.map(tag => (
+          <button class="filter-option" data-tag={tag}>{tag.toUpperCase()}</button>
         ))}
       </div>
     )}
@@ -51,7 +53,7 @@ const artists = [...new Set(products.map(p => p.vendor).filter(Boolean))].sort()
           ? `${Math.round(p.price)} SEK`
           : `${p.price.toFixed(2)} ${p.currency}`;
         return (
-          <li class="product-item" data-title={p.title.toLowerCase()} data-vendor={p.vendor.toLowerCase()}>
+          <li class="product-item" data-title={p.title.toLowerCase()} data-tags={p.tags.join(',')}>
             <a href={`/shop/${p.handle}`} class="product-card">
               <div class="product-image-wrap">
                 {p.image
@@ -85,14 +87,15 @@ const artists = [...new Set(products.map(p => p.vendor).filter(Boolean))].sort()
     const searchInput = document.getElementById('search-input') as HTMLInputElement;
     const items = document.querySelectorAll<HTMLLIElement>('.product-item');
 
-    let activeVendor = '';
+    let activeTag = '';
     let searchQuery = '';
 
     function applyFilters() {
       items.forEach(item => {
-        const matchesVendor = !activeVendor || item.dataset.vendor === activeVendor;
+        const itemTags = (item.dataset.tags ?? '').split(',').filter(Boolean);
+        const matchesTag = !activeTag || itemTags.includes(activeTag);
         const matchesSearch = !searchQuery || item.dataset.title?.includes(searchQuery);
-        item.hidden = !(matchesVendor && matchesSearch);
+        item.hidden = !(matchesTag && matchesSearch);
       });
     }
 
@@ -107,9 +110,9 @@ const artists = [...new Set(products.map(p => p.vendor).filter(Boolean))].sort()
       option.addEventListener('click', () => {
         filterOptions.forEach(o => o.classList.remove('filter-option--active'));
         option.classList.add('filter-option--active');
-        activeVendor = (option.dataset.vendor ?? '').toLowerCase();
-        const label = option.dataset.vendor ? option.textContent ?? 'FILTER' : 'FILTER';
-        if (filterBtn) filterBtn.textContent = option.dataset.vendor ? `FILTER: ${label}` : 'FILTER';
+        activeTag = option.dataset.tag ?? '';
+        const label = option.dataset.tag ? option.textContent ?? 'FILTER' : 'FILTER';
+        if (filterBtn) filterBtn.textContent = option.dataset.tag ? `FILTER: ${label}` : 'FILTER';
         if (filterDropdown) filterDropdown.hidden = true;
         applyFilters();
       });
