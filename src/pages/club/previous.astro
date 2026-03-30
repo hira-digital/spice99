@@ -1,6 +1,5 @@
 ---
 import Layout from '../../layouts/layout.astro'
-import { mockEvents } from '../../data/mockEvents'
 
 const normalizeDate = (raw: string | null): string | null => {
   if (!raw) return null;
@@ -14,7 +13,7 @@ const normalizeDate = (raw: string | null): string | null => {
 // Eventet försvinner från upcoming kl 04:00 dagen efter
 const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
 
-let events = mockEvents().filter((e) => e.date && e.date < threshold);
+let events: any[] = [];
 
 try {
   const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);

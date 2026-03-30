@@ -1,7 +1,5 @@
 ---
 import Layout from '../../layouts/layout.astro'
-import { mockReleases, mockUpcoming } from '../../data/mockReleases'
-
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, ''); // YYYYMMDD
 
 const normalizeDate = (raw: string | null): string => {
@@ -22,8 +20,8 @@ const parseArtistSlug = (raw: string | null): string | null => {
   return raw;
 };
 
-let releases = [...mockReleases].sort((a, b) => b.date.localeCompare(a.date));
-let upcoming = [...mockUpcoming].sort((a, b) => a.date.localeCompare(b.date));
+let releases: any[] = [];
+let upcoming: any[] = [];
 let labelDescription: string | null = null;
 let yoastHead: string | null = null;
 

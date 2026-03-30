@@ -1,10 +1,7 @@
 ---
 import Layout from '../../layouts/layout.astro'
-import { mockEvents } from '../../data/mockEvents'
-
 export async function getStaticPaths() {
-  const mock = await import('../../data/mockEvents');
-  let allEvents = mock.mockEvents();
+  let allEvents: any[] = [];
 
   try {
     const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);

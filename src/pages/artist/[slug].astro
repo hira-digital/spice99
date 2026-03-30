@@ -2,8 +2,7 @@
 import Layout from '../../layouts/layout.astro'
 
 export async function getStaticPaths() {
-  const mock = await import('../../data/mockArtists');
-  let allArtists = mock.mockArtists();
+  let allArtists: any[] = [];
 
   try {
     const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);

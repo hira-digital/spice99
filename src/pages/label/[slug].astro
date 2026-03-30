@@ -1,13 +1,7 @@
 ---
 import Layout from '../../layouts/layout.astro'
-import { mockReleases, mockUpcoming } from '../../data/mockReleases'
-
-const allMock = [...mockReleases, ...mockUpcoming];
-
 export async function getStaticPaths() {
-  const allMock = [...(await import('../../data/mockReleases')).mockReleases, ...(await import('../../data/mockReleases')).mockUpcoming];
-
-  let allReleases = allMock;
+  let allReleases: any[] = [];
 
   try {
     const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
@@ -17,11 +11,9 @@ export async function getStaticPaths() {
     }
   } catch {}
 
-  const isWP = allReleases !== allMock;
-
   return allReleases.map((r: any) => ({
-    params: { slug: isWP ? r.slug : r.id },
-    props: { release: r, isWP },
+    params: { slug: r.slug },
+    props: { release: r, isWP: true },
   }));
 }
 
