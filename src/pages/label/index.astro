@@ -22,8 +22,8 @@ const parseArtistSlug = (raw: string | null): string | null => {
   return raw;
 };
 
-let releases = mockReleases;
-let upcoming = mockUpcoming;
+let releases = [...mockReleases].sort((a, b) => b.date.localeCompare(a.date));
+let upcoming = [...mockUpcoming].sort((a, b) => a.date.localeCompare(b.date));
 let labelDescription: string | null = null;
 let yoastHead: string | null = null;
 
@@ -67,21 +67,22 @@ try {
         spotify: r.acf.spotify ?? null,
         tracklist: r.acf.tracklist ? r.acf.tracklist.split('\n').filter(Boolean) : [],
       }));
-      releases = allReleases.filter((r: any) => !r.date || r.date <= today);
-      upcoming = allReleases.filter((r: any) => r.date > today);
+      releases = allReleases.filter((r: any) => !r.date || r.date <= today).sort((a: any, b: any) => b.date.localeCompare(a.date));
+      upcoming = allReleases.filter((r: any) => r.date > today).sort((a: any, b: any) => a.date.localeCompare(b.date));
     }
   }
 } catch {}
 
 const formatDate = (d: string) => d.length === 8 ? `${d.slice(6,8)}/${d.slice(4,6)}/${d.slice(0,4)}` : d;
 
-// Gruppera releases per år, nyast först
+// Gruppera releases per år, nyast år och nyast datum först
 const releasesByYear = releases.reduce((acc: Record<string, typeof releases>, r) => {
   const year = r.date ? r.date.slice(0, 4) : 'Unknown';
   if (!acc[year]) acc[year] = [];
   acc[year].push(r);
   return acc;
 }, {});
+Object.values(releasesByYear).forEach(group => group.sort((a, b) => b.date.localeCompare(a.date)));
 const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Number(a));
 ---
 
