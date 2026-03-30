@@ -78,9 +78,9 @@ try {
       <button class="modal-close" id="modal-close" aria-label="Stäng">&times;</button>
       <form
         class="newsletter-form"
+        id="newsletter-form"
         action="https://93e4a0dd.sibforms.com/serve/MUIFAN87MdWgvdtsTL0xPTkr1Nj0WygppB3JBUOH65XJzjmjQzjZy8dGBT6w1Do2glPZoBiYpbxFgsp19EKieIhfBywX1h6GwRUMma_JSm5k886U_lzwDi7bT4OIYRPVAfyRbtjpnAYFqPd3h9HtZnDfis1eD1cLuqk0juTHdr_y1M5HSuZI4LnRjQAjNP30jTBAwBCslGXRXeVQ"
         method="POST"
-        target="_blank"
       >
         <input
           type="email"
@@ -91,6 +91,7 @@ try {
         />
         <button type="submit" class="newsletter-submit">SUBSCRIBE</button>
       </form>
+      <p class="newsletter-success" id="newsletter-success">Thanks for subscribing!</p>
     </div>
   </div>
 
@@ -100,6 +101,8 @@ try {
   const btn = document.getElementById('newsletter-btn')
   const modal = document.getElementById('newsletter-modal')
   const closeBtn = document.getElementById('modal-close')
+  const form = document.getElementById('newsletter-form') as HTMLFormElement | null
+  const success = document.getElementById('newsletter-success')
 
   btn?.addEventListener('click', () => {
     modal?.classList.add('is-open')
@@ -115,6 +118,16 @@ try {
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') modal?.classList.remove('is-open')
+  })
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const data = new FormData(form)
+    try {
+      await fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' })
+    } catch {}
+    form.style.display = 'none'
+    if (success) success.style.display = 'block'
   })
 </script>
 
@@ -274,5 +287,14 @@ try {
 
   .newsletter-submit:hover {
     background-color: #fff;
+  }
+
+  .newsletter-success {
+    display: none;
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+    text-align: center;
   }
 </style>
