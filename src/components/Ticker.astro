@@ -1,6 +1,6 @@
 ---
-const text = "Spice99 Götgatan 99 21:00-03:00 /\u00A0\u00A0\u00A0";
-const repeat = 8;
+const text = "Spice 99 — Götgatan 99 / Wed 21–03 / Fri 21–03 / Sat 21–03 /";
+const repeat = 20;
 ---
 
 <div class="ticker-wrap">
@@ -20,7 +20,7 @@ const repeat = 8;
 
 <style>
   .ticker-wrap {
-    background-color: #ed1c24;
+    background-color: var(--color-primary);
     overflow: hidden;
     padding: 12px 0;
   }
@@ -29,13 +29,19 @@ const repeat = 8;
     display: flex;
     white-space: nowrap;
     will-change: transform;
-    animation: ticker 15s linear infinite;
+    transform: translateZ(0);
+    animation: marquee 300s linear infinite;
   }
 
-  @media (min-width: 700px) {
+  @media (max-width: 699px) {
     .ticker-track {
-      animation-duration: 60s;
+      animation-duration: 100s;
     }
+  }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
   }
 
   .ticker-set {
@@ -47,13 +53,9 @@ const repeat = 8;
     font-family: "Space Mono", monospace;
     font-size: 14px;
     font-weight: 400;
-    color: #000000;
+    margin-right: 10px;
+    color: var(--color-bg);
     letter-spacing: 0.02em;
     flex-shrink: 0;
-  }
-
-  @keyframes ticker {
-    0%   { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
   }
 </style>

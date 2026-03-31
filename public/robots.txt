@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.spice99.world/sitemap-index.xml
+Sitemap: https://spice99.world/sitemap-index.xml

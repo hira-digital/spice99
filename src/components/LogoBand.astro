@@ -1,12 +1,12 @@
 ---
-const repeat = 8;
+const repeat = 30;
 ---
 
-<a href="/" class="logo-band" aria-label="Startsidan">
+<a href="/" class="logo-band" aria-label="Go to home page">
   <div class="logo-track">
     <div class="logo-set" aria-hidden="false">
       {Array.from({ length: repeat }).map(() => (
-        <img src="/images/logos/spice-wordmark.svg" alt="Spice-99" class="logo-item" />
+        <img src="/images/logos/spice-wordmark.svg" alt="Spice Recordings wordmark" class="logo-item" />
       ))}
     </div>
     <div class="logo-set" aria-hidden="true">
@@ -30,7 +30,18 @@ const repeat = 8;
   .logo-track {
     display: flex;
     will-change: transform;
-    animation: logoscroll 50s linear infinite;
+    animation: logo-marquee 200s linear infinite;
+  }
+
+  @media (max-width: 699px) {
+    .logo-track {
+      animation-duration: 70s;
+    }
+  }
+
+  @keyframes logo-marquee {
+    from { transform: translateX(-50%); }
+    to   { transform: translateX(0); }
   }
 
   .logo-set {
@@ -40,15 +51,10 @@ const repeat = 8;
   }
 
   .logo-item {
-    height: 60px;
+    height: 80px;
     width: auto;
     object-fit: contain;
     flex-shrink: 0;
     padding: 0 16px;
-  }
-
-  @keyframes logoscroll {
-    0%   { transform: translateX(-50%); }
-    100% { transform: translateX(0); }
   }
 </style>

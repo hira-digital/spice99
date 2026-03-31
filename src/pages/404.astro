@@ -1,0 +1,70 @@
+---
+import '../styles/global.css'
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" />
+    <title>404 — Spice Recordings</title>
+  </head>
+  <body class="bg-black text-white">
+    <main class="wrap">
+
+      <div class="code-block">
+        <span>4</span>
+        <span>0</span>
+        <span>4</span>
+      </div>
+
+      <a href="/" class="back-link">Back to start</a>
+
+    </main>
+  </body>
+</html>
+
+<style>
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .code-block {
+    display: flex;
+    line-height: 1;
+    margin-bottom: 32px;
+    font-family: "Space Mono", monospace;
+    font-weight: 700;
+    font-size: clamp(100px, 22vw, 280px);
+    letter-spacing: -0.02em;
+    color: #ed1c24;
+  }
+
+  .back-link {
+    font-family: "Space Mono", monospace;
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 400;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .back-link:hover {
+    color: #ed1c24;
+  }
+</style>

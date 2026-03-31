@@ -2,15 +2,15 @@
 const path = Astro.url.pathname;
 
 const links = [
-  { label: "START",  href: "/" },
+  { label: "HOME",   href: "/" },
   { label: "LABEL",  href: "/label" },
-  { label: "EVENTS", href: "/events" },
+  { label: "CLUB",   href: "/club" },
   { label: "SHOP",   href: "/shop" },
   { label: "ARTIST", href: "/artist" },
 ];
 ---
 
-<nav>
+<nav aria-label="Main navigation">
   <ul>
     {links.map(({ label, href }) => {
       const active = path === href || (href !== "/" && path.startsWith(href));
@@ -22,6 +22,18 @@ const links = [
     })}
   </ul>
 </nav>
+
+<script>
+  function updateActive() {
+    const path = window.location.pathname;
+    document.querySelectorAll<HTMLAnchorElement>('nav a').forEach((a) => {
+      const href = a.getAttribute('href') ?? '';
+      const active = href === path || (href !== '/' && path.startsWith(href));
+      a.classList.toggle('active', active);
+    });
+  }
+  document.addEventListener('astro:page-load', updateActive);
+</script>
 
 <style>
   nav {
@@ -44,7 +56,8 @@ const links = [
     list-style: none;
     margin: 0;
     padding: 6px 15px 2px;
-    border-bottom: 1px solid #ed1c24;
+    border-bottom: 1px solid var(--color-primary);
+    min-height: 27px;
   }
 
   @media (min-width: 700px) {
@@ -59,7 +72,8 @@ const links = [
     font-family: "Space Mono", monospace;
     font-weight: 400;
     font-size: clamp(16px, 2.22vw, 32px);
-    color: #ed1c24;
+    font-size-adjust: 0.5;
+    color: var(--color-primary);
     text-decoration: none;
     letter-spacing: 0.02em;
     display: block;
@@ -67,10 +81,10 @@ const links = [
   }
 
   a.active {
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   a:hover:not(.active) {
-    color: #ffffff;
+    color: var(--color-text);
   }
 </style>

@@ -2,32 +2,50 @@
 import Layout from '../../layouts/layout.astro'
 
 export async function getStaticPaths() {
-  const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
-  const data = await res.json();
+  let allArtists: any[] = [];
 
-  return data.map((artist: any) => ({
-    params: { slug: artist.slug },
+  try {
+    const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.length > 0) {
+        allArtists = data.map((a: any) => ({
+          id: a.slug,
+          name: a.title.rendered,
+          realName: a.acf.real_name ?? null,
+          photos: Array.isArray(a.acf.photo) ? a.acf.photo.map((p: any) => p.url) : [],
+          bio: a.acf.biography ?? null,
+          discography: a.acf.discography ?? null,
+          bandcamp: a.acf.bandcamp ?? null,
+          spotify: a.acf.spotify ?? null,
+          instagram: a.acf.instagram ?? null,
+          facebook: a.acf.facebook ?? null,
+          youtube: a.acf.youtube ?? null,
+          soundcloud: a.acf.soundcloud ?? null,
+          tiktok: a.acf.tiktok ?? null,
+          webpage: a.acf.webpage ?? null,
+          wiki: a.acf.wiki ?? null,
+          buyDigital: a.acf.buy_digital ?? null,
+          merch: a.acf.merch ?? null,
+          stream: a.acf.stream ?? null,
+          shop: a.acf.shop ?? null,
+          yoastHead: a.yoast_head ?? null,
+        }));
+      }
+    }
+  } catch {}
+
+  return allArtists.map((artist: any) => ({
+    params: { slug: artist.id },
     props: { artist },
   }));
 }
 
-const { artist: raw } = Astro.props;
-
-const artist = {
-  name: raw.title.rendered,
-  realName: raw.acf.real_name ?? null,
-  biography: raw.acf.biography ?? null,
-  discography: raw.acf.discography ?? null,
-  webpage: raw.acf.webpage ?? null,
-  wiki: raw.acf.wiki ?? null,
-  instagram: raw.acf.instagram ?? null,
-  bandcamp: raw.acf.bandcamp ?? null,
-  spotify: raw.acf.spotify ?? null,
-  images: Array.isArray(raw.acf.photo) ? raw.acf.photo.map((img: any) => img.url) : [],
-};
+const { artist } = Astro.props;
+const hasMultiplePhotos = artist.photos?.length > 1;
 ---
 
-<Layout title={`${artist.name} — Artist`} yoastHead={raw.yoast_head}>
+<Layout title={`${artist.name} — Artist`} yoastHead={artist.yoastHead}>
   <main class="main">
 
     <div class="artist-layout">
@@ -37,254 +55,392 @@ const artist = {
 
         <div class="name-block">
           <h1 class="artist-name">{artist.name}</h1>
+          {artist.realName && <p class="real-name real-name--mobile">{artist.realName}</p>}
         </div>
+        {artist.realName && <p class="real-name real-name--desktop">{artist.realName}</p>}
 
-        <p class="real-name">{artist.realName}</p>
+        {artist.bio && (
+          <div class="info-section">
+            <h2 class="section-label">Biography:</h2>
+            <p class="body-text">{artist.bio}</p>
+          </div>
+        )}
 
-        <div class="section">
-          <span class="section-label">Biography:</span>
-          <p class="section-text">{artist.biography}</p>
-        </div>
-
-        <div class="section">
-          <span class="section-label">Discography/Releases:</span>
-          <p class="section-text">{artist.discography}</p>
-        </div>
+        {artist.discography && (
+          <div class="info-section">
+            <h2 class="section-label">Discography/Releases:</h2>
+            {Array.isArray(artist.discography)
+              ? <ul class="discography-list">
+                  {artist.discography.map((item: any) => (
+                    <li class="body-text">
+                      {item.slug
+                        ? <a href={`/label/${item.slug}`} class="discography-link">{item.title} ({item.format}, {item.year}) — {item.catalog}</a>
+                        : <>{item.title} ({item.format}, {item.year}) — {item.catalog}</>
+                      }
+                    </li>
+                  ))}
+                </ul>
+              : <p class="body-text">{artist.discography}</p>
+            }
+          </div>
+        )}
 
         <div class="bottom-row">
           <div class="artist-links">
-            {artist.webpage && <a href={artist.webpage} class="artist-link">Artist's webpage</a>}
-            {artist.wiki && <a href={artist.wiki} class="artist-link">Wiki</a>}
-            {artist.buyDigital && <a href={artist.buyDigital} class="artist-link">Buy Digital</a>}
-            {artist.merch && <a href={artist.merch} class="artist-link">Merch</a>}
+            {artist.webpage && <a href={artist.webpage} target="_blank" rel="noopener noreferrer" class="artist-link">Artist's webpage</a>}
+            {artist.wiki && <a href={artist.wiki} target="_blank" rel="noopener noreferrer" class="artist-link">Wiki</a>}
+            {artist.buyDigital && <a href={artist.buyDigital} target="_blank" rel="noopener noreferrer" class="artist-link">Buy Digital</a>}
+            {artist.merch && <a href={artist.merch} target="_blank" rel="noopener noreferrer" class="artist-link">Merch</a>}
+            {artist.stream && <a href={artist.stream} target="_blank" rel="noopener noreferrer" class="artist-link">Stream</a>}
+            {artist.shop && <a href={artist.shop} target="_blank" rel="noopener noreferrer" class="artist-link">Shop</a>}
           </div>
+
           <div class="social-icons">
-            {artist.instagram && <a href={artist.instagram}><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
-            {artist.bandcamp && <a href={artist.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
-            {artist.spotify && <a href={artist.spotify}><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
+            {artist.instagram && (
+              <a href={artist.instagram} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/instagram.svg" alt="Instagram" class="icon" />
+              </a>
+            )}
+            {artist.bandcamp && (
+              <a href={artist.bandcamp} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" />
+              </a>
+            )}
+            {artist.spotify && (
+              <a href={artist.spotify} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/spotify.svg" alt="Spotify" class="icon" />
+              </a>
+            )}
+            {artist.facebook && (
+              <a href={artist.facebook} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/facebook.svg" alt="Facebook" class="icon" />
+              </a>
+            )}
+            {artist.youtube && (
+              <a href={artist.youtube} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/youtube.svg" alt="YouTube" class="icon" />
+              </a>
+            )}
+            {artist.soundcloud && (
+              <a href={artist.soundcloud} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/soundcloud.svg" alt="SoundCloud" class="icon" />
+              </a>
+            )}
+            {artist.tiktok && (
+              <a href={artist.tiktok} target="_blank" rel="noopener noreferrer">
+                <img src="/icons/tiktok.svg" alt="TikTok" class="icon" />
+              </a>
+            )}
           </div>
         </div>
 
       </div>
 
       <!-- Höger: bildspel -->
-      <div class="artist-slideshow" data-slideshow>
-        <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
-        {artist.images.map((src, i) => (
-          <img
-            src={src}
-            alt={artist.name}
-            class="slide-image"
-            data-index={i}
-            style={i === 0 ? "" : "display:none"}
-          />
-        ))}
-        <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+      <div class="artist-photos" data-slideshow data-artist>
+        {artist.photos?.length > 0
+          ? artist.photos.map((src: string, i: number) => (
+              <img
+                src={src}
+                alt={artist.name}
+                class="artist-photo"
+                data-index={i}
+                width="600"
+                height="900"
+                style={i === 0 ? '' : 'display:none'}
+                loading={i === 0 ? 'eager' : 'lazy'}
+              />
+            ))
+          : <div class="photo-placeholder"></div>
+        }
+        {hasMultiplePhotos && (
+          <>
+            <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
+            <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
+          </>
+        )}
       </div>
 
     </div>
+
+    <section class="all-artists">
+      <a href="/artist" class="primary-btn">SEE ALL ARTISTS</a>
+    </section>
 
   </main>
 </Layout>
 
 <script>
-  const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
-  if (wrap) {
-    const images = wrap.querySelectorAll<HTMLImageElement>('img.slide-image');
-    if (images.length > 1) {
-      let current = 0;
-
-      const show = (index: number) => {
-        images.forEach((img, i) => {
-          img.style.display = i === index ? 'block' : 'none';
-        });
-      };
-
-      wrap.querySelector('.nav-prev')?.addEventListener('click', () => {
-        current = (current - 1 + images.length) % images.length;
-        show(current);
-      });
-
-      wrap.querySelector('.nav-next')?.addEventListener('click', () => {
-        current = (current + 1) % images.length;
-        show(current);
-      });
-    }
+  function initArtistSlideshow() {
+    const wrap = document.querySelector<HTMLElement>('[data-slideshow][data-artist]');
+    if (!wrap || wrap.dataset.init) return;
+    const imgs = wrap.querySelectorAll<HTMLElement>('img[data-index]');
+    if (imgs.length <= 1) return;
+    const prev = wrap.querySelector<HTMLElement>('.nav-prev');
+    const next = wrap.querySelector<HTMLElement>('.nav-next');
+    if (!prev || !next) return;
+    wrap.dataset.init = 'true';
+    let current = 0;
+    const show = (index: number) => {
+      imgs.forEach((img, i) => { img.style.display = i === index ? '' : 'none'; });
+      current = index;
+    };
+    prev.addEventListener('click', () => show((current - 1 + imgs.length) % imgs.length));
+    next.addEventListener('click', () => show((current + 1) % imgs.length));
   }
+
+  // Handles direct URL visits where astro:page-load may have already fired.
+  initArtistSlideshow();
+  // Handles all View Transitions navigations.
+  document.addEventListener('astro:page-load', initArtistSlideshow);
 </script>
 
 <style>
-  .main {
-    padding: clamp(0px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 80px);
-  }
-
-  /* Mobil: en kolumn, foto överst */
+  /* Layout */
   .artist-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
   }
 
-  .artist-slideshow {
-    order: -1;
-  }
-
-  /* Desktop: två kolumner sida vid sida */
   @media (min-width: 700px) {
-    .main {
-      padding: 40px 40px 80px;
-    }
-
     .artist-layout {
-      grid-template-columns: 5fr 7fr;
-      gap: 60px;
-      align-items: stretch;
-    }
-
-    .artist-slideshow {
-      order: 0;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: space-between;
     }
   }
 
-  /* Vänster */
+  .artist-photos { order: -1; }
+
+  @media (min-width: 700px) {
+    .artist-photos { order: 0; }
+  }
+
+  /* Info — vänster */
   .artist-info {
     display: flex;
     flex-direction: column;
-    gap: 0;
-    padding: 0;
+    min-width: 0;
   }
 
   @media (min-width: 700px) {
     .artist-info {
-      padding: 0;
+      width: 35%;
+      flex-shrink: 0;
     }
   }
 
+  /* Namn med grå bakgrund */
   .name-block {
-    background-color: #727373;
     display: block;
-    padding: 12px 18px;
-    margin-bottom: 20px;
+    width: 100%;
+    background-color: var(--color-gray);
+    padding: 20px 2px 8px 2px;
+    margin-bottom: 25px;
   }
 
   @media (min-width: 700px) {
     .name-block {
       display: inline-block;
+      width: auto;
+      align-self: flex-start;
+      margin-bottom: 4px;
     }
   }
 
   .artist-name {
     font-family: "Space Mono", monospace;
-    font-size: clamp(40px, 10vw, 64px);
+    font-size: 64px;
+    line-height: 52px;
     font-weight: 700;
-    color: #ffffff;
-    margin: 0;
-    line-height: 1;
+    color: var(--color-bg);
+    text-transform: uppercase;
     letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  @media (min-width: 700px) {
+    .artist-name {
+      font-size: 64px;
+      line-height: 52px;
+    }
   }
 
   .real-name {
     font-family: "Space Mono", monospace;
-    font-size: 16px;
     font-weight: 400;
-    color: #ffffff;
-    margin: 0 0 24px;
+    margin: 0 0 4px 0;
   }
 
-  .section {
+  .real-name--mobile {
+    font-size: 24px;
+    color: var(--color-bg);
+    margin-left: 5px;
+  }
+
+  .real-name--desktop {
+    display: none;
+    font-size: 25px;
+    color: var(--color-text);
+  }
+
+  @media (min-width: 700px) {
+    .real-name--mobile { display: none; }
+    .real-name--desktop { display: block; }
+  }
+
+  /* Sektioner */
+  .info-section {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin-bottom: 48px;
   }
 
   .section-label {
     font-family: "Space Mono", monospace;
-    font-size: 14px;
-    font-weight: 700;
-    color: #ed1c24;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-primary);
+    margin: 0 0 14px 0;
   }
 
-  .section-text {
+  .body-text {
     font-family: "Space Mono", monospace;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 400;
-    color: #ffffff;
-    line-height: 1.75;
+    color: var(--color-text);
+    line-height: 1.7;
+    margin: 0 0 64px 0;
+  }
+
+  .discography-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 64px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .discography-list .body-text {
     margin: 0;
   }
 
-  /* Nedre rad: länkar + ikoner */
+  .discography-link {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: var(--color-text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .discography-link:hover {
+    color: var(--color-primary);
+  }
+
+  /* Länkrad + ikoner */
   .bottom-row {
     display: flex;
+    flex-direction: column;
     align-items: flex-start;
-    gap: 32px;
-    margin-top: auto;
+    gap: 16px;
+    margin-top: 8px;
+  }
+
+  @media (min-width: 700px) {
+    .bottom-row {
+      flex-direction: row;
+      align-items: center;
+    }
   }
 
   .artist-links {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
 
   .artist-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    font-weight: 400;
+    color: var(--color-primary);
     text-decoration: underline;
-    line-height: 1.9;
+    text-underline-offset: 3px;
+    align-self: flex-start;
+  }
+
+  .artist-link:hover {
+    color: var(--color-text);
   }
 
   .social-icons {
     display: flex;
-    gap: 8px;
     align-items: center;
-    padding-top: 6px;
+    gap: 8px;
+    padding-top: 2px;
   }
 
   .icon {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
   }
 
-  /* Bildspel — full bredd på mobil */
-  .artist-slideshow {
+  /* Bildspel — höger */
+  .artist-photos {
     position: relative;
     width: 100%;
-    aspect-ratio: 3 / 4;
   }
 
   @media (min-width: 700px) {
-    .artist-slideshow {
-      width: 500px;
-      margin-left: auto;
+    .artist-photos {
+      width: 35%;
+      flex-shrink: 0;
     }
   }
 
-  .slide-image {
+  .artist-photo {
     width: 100%;
-    height: 100%;
     display: block;
+    aspect-ratio: 2 / 3;
     object-fit: cover;
-    object-position: center top;
   }
 
+  .photo-placeholder {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background-color: var(--color-gray);
+  }
+
+  /* Pilar */
   .nav-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
+    font-family: "Space Mono", monospace;
+    font-size: 54px;
+    font-weight: 400;
+    color: var(--color-primary);
     background: none;
     border: none;
-    color: #ed1c24;
-    font-family: "Space Mono", monospace;
-    font-size: 32px;
     cursor: pointer;
     padding: 8px;
-    z-index: 1;
     line-height: 1;
+    z-index: 1;
   }
 
-  .nav-prev { left: 20px; }
-  .nav-next { right: 20px; }
+  .nav-prev {
+    left: 12px;
+  }
+
+  .nav-next {
+    right: 12px;
+  }
+
+  .all-artists {
+    display: flex;
+    justify-content: center;
+    margin-top: clamp(60px, 14vw, 200px);
+  }
 </style>
+

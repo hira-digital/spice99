@@ -1,60 +1,120 @@
 ---
 import '../styles/global.css'
+import { Image } from 'astro:assets'
+import { ViewTransitions } from 'astro:transitions'
 import Ticker from '../components/Ticker.astro'
 import LogoBand from '../components/LogoBand.astro'
 import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import SEO from '../components/SEO.astro'
+import Cart from '../components/Cart.astro'
+import thornecrown from '../assets/images/logos/thornecrown.png'
 
-const { title, yoastHead } = Astro.props
-const comingSoon = import.meta.env.PUBLIC_COMING_SOON === 'true'
+const { title, description, yoastHead, hideCart } = Astro.props
+const siteName = 'Spice 99'
+const fullTitle = `${title} — ${siteName}`
+const canonicalURL = new URL(Astro.url.pathname, Astro.site)
 ---
 
-<html lang="sv">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-    <title>{title} — Spice Recordings</title>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" /></noscript>
+    {!yoastHead && <title>{fullTitle}</title>}
+    <ViewTransitions />
+    {!yoastHead && (
+      <>
+        {description && <meta name="description" content={description} />}
+        <link rel="canonical" href={canonicalURL} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:url" content={canonicalURL} />
+        <meta property="og:type" content="website" />
+        {description && <meta property="og:description" content={description} />}
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
     {yoastHead && <SEO yoastHead={yoastHead} />}
-    {comingSoon && <style>body{display:none}</style>}
-    {comingSoon && <script>window.location.replace('/')</script>}
+    <!-- Google Tag Manager -->
+    <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-M8JR9J2T');</script>
+    <!-- End Google Tag Manager -->
   </head>
   <body class="bg-black text-white">
-    <Ticker />
-    <LogoBand />
-    <Nav />
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M8JR9J2T"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <Ticker transition:persist />
+    <LogoBand transition:persist />
+    <Nav transition:persist />
+    {!hideCart && (
+      <div class="cart-bar" transition:persist="cart-bar">
+        <button id="cart-float-btn" class="cart-float-btn" hidden>
+          Cart(<span id="cart-float-count">0</span>)
+        </button>
+      </div>
+    )}
     <div class="page-wrap">
+      <Image src={thornecrown} alt="" class="bg-pattern" aria-hidden="true" loading="eager" fetchpriority="high" />
       <div class="content-wrapper">
         <slot />
       </div>
       <Footer />
+    <Cart />
     </div>
     <script>
-      document.querySelectorAll<HTMLElement>('body *:not(script):not(style)').forEach((el) => {
-        el.childNodes.forEach((node) => {
-          if (node.nodeType !== Node.TEXT_NODE) return;
-          const text = node.textContent ?? '';
-          if (!text.includes('@')) return;
+      import { gsap } from "gsap";
+      document.addEventListener("astro:page-load", () => {
+        const el = document.querySelector<HTMLElement>(".bg-pattern");
+        if (!el) return;
+        gsap.killTweensOf(el);
+        gsap.set(el, { x: "40%", y: "40%", scale: 0.7 });
+        gsap.to(el, { rotation: 360, duration: 80, ease: "none", repeat: -1 });
+      });
+    </script>
+    <script>
+      function linkEmails() {
+        document.querySelectorAll<HTMLElement>('body *:not(script):not(style):not(a)').forEach((el) => {
+          el.childNodes.forEach((node) => {
+            if (node.nodeType !== Node.TEXT_NODE) return;
+            const text = node.textContent ?? '';
+            if (!text.includes('@')) return;
 
-          const parts = text.split(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g);
-          if (parts.length === 1) return;
+            const parts = text.split(/([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,})/g);
+            if (parts.length === 1) return;
 
-          const frag = document.createDocumentFragment();
-          parts.forEach((part) => {
-            if (/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(part)) {
-              const a = document.createElement('a');
-              a.href = `mailto:${part}`;
-              a.textContent = part;
-              frag.appendChild(a);
-            } else {
-              frag.appendChild(document.createTextNode(part));
-            }
+            const frag = document.createDocumentFragment();
+            parts.forEach((part) => {
+              if (/^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/.test(part)) {
+                const a = document.createElement('a');
+                a.href = `mailto:${part}`;
+                a.textContent = part;
+                frag.appendChild(a);
+              } else {
+                frag.appendChild(document.createTextNode(part));
+              }
+            });
+            node.replaceWith(frag);
           });
-          node.replaceWith(frag);
+        });
+      }
+      document.addEventListener('astro:page-load', linkEmails);
+    </script>
+    <script>
+      document.addEventListener('astro:page-load', () => {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({
+          event: 'pageview',
+          page_path: window.location.pathname,
         });
       });
     </script>

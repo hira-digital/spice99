@@ -1,34 +1,60 @@
 ---
 import Layout from '../../layouts/layout.astro'
+let events: any[] = [];
+let yoastHead: string | null = null;
 
-const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
-const data = await res.json();
+try {
+  const pageRes = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=events`);
+  if (pageRes.ok) { const [p] = await pageRes.json(); yoastHead = p?.yoast_head ?? null; }
+} catch {}
 
-const events = data.map((event: any) => ({
-  id: event.slug,
-  name: event.title.rendered,
-  date: event.acf.date ?? null,
-  time: event.acf.time ?? null,
-  description: event.acf.description ?? null,
-  image: event.acf.image?.url ?? null,
-  link: event.acf.link ?? null,
-  instagram: event.acf.instagram ?? null,
-  bandcamp: event.acf.bandcamp ?? null,
-  spotify: event.acf.spotify ?? null,
-}));
-
-// Formatera datum från YYYYMMDD till DD/MM/YY
-const formatDate = (raw: string) => {
-  if (!raw || raw.length !== 8) return raw;
-  return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(2, 4)}`;
+// Normaliserar ACF-datum till YYYYMMDD oavsett vilket format ACF returnerar
+const normalizeDate = (raw: string | null): string | null => {
+  if (!raw) return null;
+  if (raw.includes('/')) {
+    const [d, m, y] = raw.split('/');
+    return y + m.padStart(2, '0') + d.padStart(2, '0');
+  }
+  return raw.replace(/-/g, '');
 };
 
-// Filtrera bort passerade events
-const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-events.splice(0, events.length, ...events.filter((e: any) => e.date && e.date >= today));
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
+  if (res.ok) {
+    const data = await res.json();
+    if (data.length > 0) {
+      events = data.map((event: any) => ({
+        id: event.slug,
+        name: event.title.rendered,
+        date: normalizeDate(event.acf.date),
+        time: event.acf.time ?? null,
+        description: event.acf.description ?? null,
+        image: event.acf.image?.url ?? null,
+        link: event.acf.link ?? null,
+        instagram: event.acf.instagram ?? null,
+        bandcamp: event.acf.bandcamp ?? null,
+        spotify: event.acf.spotify ?? null,
+      }));
+    }
+  }
+} catch {}
 
-// Sortera på ACF-datum (YYYYMMDD) stigande
-events.sort((a: any, b: any) => (a.date ?? '').localeCompare(b.date ?? ''));
+// Formatera datum från YYYYMMDD till DD/MM/YYYY
+const formatDate = (raw: string) => {
+  if (!raw || raw.length !== 8) return raw;
+  return `${raw.slice(6, 8)}/${raw.slice(4, 6)}/${raw.slice(0, 4)}`;
+};
+
+// Filtrera bort passerade events — eventet försvinner kl 04:00 dagen efter
+const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+events = events.filter((e: any) => e.date && e.date >= threshold);
+
+// Sortera på datum (YYYYMMDD) stigande, sedan tid stigande inom samma datum
+events.sort((a: any, b: any) => {
+  const dateCmp = (a.date ?? '').localeCompare(b.date ?? '');
+  if (dateCmp !== 0) return dateCmp;
+  return (a.time ?? '').localeCompare(b.time ?? '');
+});
 
 // Gruppera per datum
 const grouped = events.reduce((acc: any, event: any) => {
@@ -44,8 +70,9 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
 }));
 ---
 
-<Layout title="Events">
+<Layout title="Events" description="Upcoming events at Spice Recordings — Götgatan 99, Stockholm. Club nights, live acts, and more." yoastHead={yoastHead}>
   <main class="main">
+    <h1 class="sr-only">Events</h1>
 
     {eventsByDate.map((group) => (
       <section class="date-group">
@@ -60,14 +87,15 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
               <span class="event-time">{event.time}</span>
 
               <div class="event-content">
-                <h2 class="event-name">{event.name}</h2>
+                <h2 class="event-name"><a href={`/events/${event.id}`} class="event-name-link">{event.name}</a></h2>
                 <p class="event-description">{event.description}</p>
-                <div class="event-icons">
-                  {event.link && <a href={event.link} class="event-link">Link</a>}
-                  {event.instagram && <a href={event.instagram}><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
-                  {event.bandcamp && <a href={event.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
-                  {event.spotify && <a href={event.spotify}><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
-                </div>
+              </div>
+
+              <div class="event-icons">
+                {event.link && <a href={event.link} class="event-link">Link</a>}
+                {event.instagram && <a href={event.instagram} target="_blank" rel="noopener noreferrer"><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
+                {event.bandcamp && <a href={event.bandcamp} target="_blank" rel="noopener noreferrer"><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
+                {event.spotify && <a href={event.spotify} target="_blank" rel="noopener noreferrer"><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
               </div>
 
               <div class="event-image">
@@ -84,34 +112,29 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     ))}
 
     <section class="past">
-      <a href="/events/previous" class="past-btn">PREVIOUS EVENTS</a>
+      <a href="/events/previous" class="primary-btn">PREVIOUS EVENTS</a>
     </section>
 
   </main>
 </Layout>
 
 <style>
-  .main {
-    padding: clamp(16px, 3vw, 40px) 0 clamp(60px, 8vw, 120px);
-  }
-
   /* Datumsektion */
   .date-group {
-    margin-bottom: 0;
+    margin-bottom: 3px;
   }
 
   .date-header {
-    background-color: #ed1c24;
+    background-color: var(--color-primary);
     text-align: center;
     padding: 10px 0;
-    margin-bottom: 0;
   }
 
   .date-header span {
     font-family: "Space Mono", monospace;
-    font-size: 16px;
+    font-size: 24px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--color-bg);
     letter-spacing: 0.05em;
   }
 
@@ -122,13 +145,12 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     padding: 0;
   }
 
-  /* Mobil: bild överst, tid + text under */
+  /* Mobil: bild (rad 1) | tid+text (rad 2) | ikoner (rad 3) */
   .event-row {
     display: grid;
     grid-template-columns: 110px 1fr;
-    grid-template-rows: auto auto;
-    align-items: stretch;
-    background-color: #c7c7c6;
+    grid-template-rows: auto auto auto;
+    background-color: var(--color-gray-light);
     margin-bottom: 3px;
   }
 
@@ -147,35 +169,51 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     grid-row: 2;
   }
 
+  .event-icons {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  /* Desktop: 2 rader — innehåll (rad 1) + ikoner (rad 2), bild spänner båda */
   @media (min-width: 700px) {
     .event-row {
-      grid-template-columns: 100px 1fr 300px;
-      grid-template-rows: auto;
-    }
-
-    .event-image {
-      grid-column: auto;
-      grid-row: auto;
+      grid-template-columns: 150px 1fr 400px;
+      grid-template-rows: auto auto;
     }
 
     .event-time {
-      grid-column: auto;
-      grid-row: auto;
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: start;
     }
 
     .event-content {
-      grid-column: auto;
-      grid-row: auto;
+      grid-column: 2;
+      grid-row: 1;
+      padding: 24px 24px 8px 20px;
+    }
+
+    .event-icons {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: end;
+    }
+
+    .event-image {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      align-self: start;
     }
   }
 
   /* Tid */
   .event-time {
     font-family: "Space Mono", monospace;
-    font-size: 20px;
+    font-size: 24px;
     font-weight: 400;
-    color: #000000;
-    padding: 20px 0 20px 20px;
+    color: var(--color-bg);
+    padding: 20px 0;
+    text-align: center;
   }
 
   /* Innehåll */
@@ -183,29 +221,33 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 20px 16px 20px 0;
-  }
-
-  @media (min-width: 700px) {
-    .event-content {
-      padding: 20px 24px 20px 0;
-    }
+    padding: 20px 16px 8px 0;
   }
 
   .event-name {
     font-family: "Space Mono", monospace;
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 700;
-    color: #000000;
+    color: var(--color-bg);
+    text-transform: uppercase;
     letter-spacing: 0.02em;
     margin: 0;
   }
 
+  .event-name-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .event-name-link:hover {
+    text-decoration: underline;
+  }
+
   .event-description {
     font-family: "Space Mono", monospace;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
-    color: #000000;
+    color: var(--color-bg);
     margin: 0;
     line-height: 1.6;
   }
@@ -213,89 +255,68 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
   .event-icons {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: flex-end;
     gap: 10px;
-    margin-top: auto;
-    padding-top: 12px;
+    padding: 0 16px 16px;
+  }
+
+  @media (min-width: 700px) {
+    .event-icons {
+      padding: 0 0 15px 0;
+    }
+    .event-name        { font-size: 24px; }
+    .event-description { font-size: 18px; line-height: 1.7; }
   }
 
   .event-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
     text-decoration: underline;
   }
 
   .icon {
-    width: 32px;
-    height: 32px;
+    width: 38px;
+    height: 38px;
   }
 
-  /* Bild — full bredd på mobil, fyller radhöjden på desktop */
-  .event-image {
-    align-self: stretch;
-  }
-
+  /* Bild — full bredd på mobil */
   .event-image img {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
     display: block;
     aspect-ratio: 4 / 3;
+    object-fit: cover;
+    padding: 15px;
   }
 
+  /* Desktop: fast 400×300 */
   @media (min-width: 700px) {
     .event-image img {
-      aspect-ratio: unset;
+      width: 400px;
+      height: 300px;
+      aspect-ratio: 4 / 3;
     }
   }
 
   .image-placeholder {
     width: 100%;
-    height: 100%;
-    min-height: 200px;
-    background-color: #727373;
+    aspect-ratio: 4 / 3;
+    background-color: var(--color-gray);
   }
 
   @media (min-width: 700px) {
     .image-placeholder {
-      min-height: unset;
+      width: 400px;
+      height: 300px;
+      aspect-ratio: unset;
     }
   }
 
+  /* Länk till tidigare events */
   .past {
     display: flex;
     justify-content: center;
-    margin-top: clamp(40px, 8vw, 80px);
-    padding: 0 clamp(16px, 3vw, 40px);
+    margin-top: clamp(60px, 14vw, 200px);
   }
 
-  .past-btn {
-    font-family: "Space Mono", monospace;
-    font-weight: 700;
-    font-size: clamp(18px, 3vw, 42px);
-    color: #000000;
-    padding: 8px 20px;
-    text-decoration: none;
-    letter-spacing: 0.05em;
-    background-color: #ed1c24;
-    display: block;
-    width: 100%;
-    text-align: center;
-    border: 3px solid #000000;
-    box-sizing: border-box;
-  }
-
-  @media (min-width: 700px) {
-    .past-btn {
-      display: inline-block;
-      width: auto;
-    }
-  }
-
-  .past-btn:hover {
-    background-color: #000000;
-    color: #ed1c24;
-    border: 3px solid #ed1c24;
-  }
 </style>

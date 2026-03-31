@@ -1,0 +1,270 @@
+---
+import Layout from '../../layouts/layout.astro'
+export async function getStaticPaths() {
+  let allEvents: any[] = [];
+
+  try {
+    const res = await fetch(`${import.meta.env.WP_API_URL}/events?acf_format=standard&per_page=100`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.length > 0) {
+        const normalizeDate = (raw: string | null): string | null => {
+          if (!raw) return null;
+          if (raw.includes('/')) {
+            const [d, m, y] = raw.split('/');
+            return y + m.padStart(2, '0') + d.padStart(2, '0');
+          }
+          return raw.replace(/-/g, '');
+        };
+        allEvents = data.map((event: any) => ({
+          id: event.slug,
+          name: event.title.rendered,
+          date: normalizeDate(event.acf.date),
+          time: event.acf.time ?? null,
+          description: event.acf.description ?? null,
+          image: event.acf.image?.url ?? null,
+          link: event.acf.link ?? null,
+          instagram: event.acf.instagram ?? null,
+          bandcamp: event.acf.bandcamp ?? null,
+          spotify: event.acf.spotify ?? null,
+          yoastHead: event.yoast_head ?? null,
+        }));
+      }
+    }
+  } catch {}
+
+  return allEvents.map((event: any) => ({
+    params: { slug: event.id },
+    props: { event },
+  }));
+}
+
+const { event } = Astro.props;
+
+const threshold = new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString().slice(0, 10).replace(/-/g, '');
+const isPast = event.date && event.date < threshold;
+
+const formatDate = (d: string) => {
+  if (!d || d.length !== 8) return d;
+  return `${d.slice(6, 8)}/${d.slice(4, 6)}/${d.slice(0, 4)}`;
+};
+---
+
+<Layout title={`${event.name} — Club`} yoastHead={event.yoastHead}>
+  <main class="main">
+
+    <div class={`date-header${isPast ? ' date-header--past' : ''}`}>
+      <span>{formatDate(event.date)}</span>
+    </div>
+
+    <div class="event-row">
+      {event.time && <span class="event-time">{event.time}</span>}
+
+      <div class="event-content">
+        <h1 class="event-name">{event.name}</h1>
+        {event.description && <p class="event-description">{event.description}</p>}
+      </div>
+
+      <div class="event-icons">
+        {event.link && <a href={event.link} class="event-link">Link</a>}
+        {event.instagram && <a href={event.instagram} target="_blank" rel="noopener noreferrer"><img src="/icons/instagram.svg" alt="Instagram" class="icon" /></a>}
+        {event.bandcamp && <a href={event.bandcamp} target="_blank" rel="noopener noreferrer"><img src="/icons/bandcamp.svg" alt="Bandcamp" class="icon" /></a>}
+        {event.spotify && <a href={event.spotify} target="_blank" rel="noopener noreferrer"><img src="/icons/spotify.svg" alt="Spotify" class="icon" /></a>}
+      </div>
+
+      <div class="event-image">
+        {event.image
+          ? <img src={event.image} alt={event.name} />
+          : <div class="image-placeholder"></div>
+        }
+      </div>
+    </div>
+
+    <section class="btn-section">
+      <a href="/club" class="primary-btn">SEE ALL EVENTS</a>
+    </section>
+
+  </main>
+</Layout>
+
+<style>
+  .date-header {
+    background-color: var(--color-primary);
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  .date-header--past {
+    background-color: var(--color-gray);
+  }
+
+  .date-header.date-header--past span {
+    color: var(--color-text);
+  }
+
+  .date-header span {
+    font-family: "Space Mono", monospace;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--color-bg);
+    letter-spacing: 0.05em;
+  }
+
+  /* Mobil: bild (rad 1) | tid+text (rad 2) | ikoner (rad 3) */
+  .event-row {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    grid-template-rows: auto auto auto;
+    background-color: var(--color-gray-light);
+    margin-bottom: 3px;
+  }
+
+  .event-image {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: 10px;
+  }
+
+  .event-time {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .event-content {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .event-icons {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  /* Desktop: 2 rader — innehåll (rad 1) + ikoner (rad 2), bild spänner båda */
+  @media (min-width: 700px) {
+    .event-row {
+      grid-template-columns: 150px 1fr 300px;
+      grid-template-rows: auto auto;
+    }
+
+    .event-time {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      align-self: start;
+    }
+
+    .event-content {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 24px 24px 8px 20px;
+    }
+
+    .event-icons {
+      grid-column: 2;
+      grid-row: 2;
+      align-self: end;
+    }
+
+    .event-image {
+      grid-column: 3;
+      grid-row: 1 / 3;
+      align-self: start;
+    }
+  }
+
+  /* Tid */
+  .event-time {
+    font-family: "Space Mono", monospace;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--color-bg);
+    padding: 20px 0;
+    text-align: center;
+  }
+
+  /* Innehåll */
+  .event-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px 16px 8px 0;
+  }
+
+  .event-name {
+    font-family: "Space Mono", monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-bg);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: 0;
+  }
+
+  .event-description {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-bg);
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .event-icons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0 16px 16px;
+  }
+
+  @media (min-width: 700px) {
+    .event-icons {
+      padding: 0 0 15px 0;
+    }
+    .event-name        { font-size: 24px; }
+    .event-description { font-size: 18px; line-height: 1.7; }
+  }
+
+  .event-link {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  /* Bild — full bredd på mobil */
+  .event-image img {
+    width: 100%;
+    display: block;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (min-width: 700px) {
+    .event-image img {
+      width: 300px;
+      height: auto;
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .image-placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    background-color: var(--color-gray);
+  }
+
+  @media (min-width: 700px) {
+    .image-placeholder {
+      width: 300px;
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+
+</style>

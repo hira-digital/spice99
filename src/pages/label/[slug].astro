@@ -1,24 +1,40 @@
 ---
 import Layout from '../../layouts/layout.astro'
-
 export async function getStaticPaths() {
-  const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
-  const data = await res.json();
+  let allReleases: any[] = [];
 
-  return data.map((r: any) => ({
+  try {
+    const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.length > 0) allReleases = data;
+    }
+  } catch {}
+
+  return allReleases.map((r: any) => ({
     params: { slug: r.slug },
-    props: { release: r, allReleases: data },
+    props: { release: r, isWP: true },
   }));
 }
 
-const { release: raw, allReleases } = Astro.props;
+const { release: raw, isWP } = Astro.props;
 
-const release = {
+const normalizeDate = (raw: string | null): string => {
+  if (!raw) return '';
+  if (raw.includes('/')) {
+    const [d, m, y] = raw.split('/');
+    return y + m.padStart(2, '0') + d.padStart(2, '0');
+  }
+  return raw.replace(/-/g, '');
+};
+
+const release = isWP ? {
   artist: raw.acf.artist ?? raw.title.rendered,
+  artistSlug: raw.acf.artist_slug ?? null,
   catalog: raw.acf.catalog ?? '',
   title: raw.title.rendered,
   format: raw.acf.format ?? '',
-  date: raw.acf.date ?? '',
+  date: normalizeDate(raw.acf.date),
   pressRelease: raw.acf.press_release?.url ?? null,
   artistBiography: raw.acf.artist_biography?.url ?? null,
   artwork: raw.acf.artwork ?? '',
@@ -36,27 +52,31 @@ const release = {
   spotify: raw.acf.spotify ?? null,
   tracklist: raw.acf.tracklist ? raw.acf.tracklist.split('\n').filter(Boolean) : [],
   images: (raw.acf.images ?? []).map((img: any) => img.url),
-};
+} : raw;
 
-const otherReleases = allReleases
-  .filter((r: any) => r.slug !== raw.slug)
-  .map((r: any) => ({
-    slug: r.slug,
-    artist: r.acf.artist ?? r.title.rendered,
-    catalog: r.acf.catalog ?? '',
-    image: r.acf.images?.[0]?.url ?? null,
-  }));
+const formatDate = (d: string) => d.length === 8 ? `${d.slice(6,8)}/${d.slice(4,6)}/${d.slice(0,4)}` : d;
+
+const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+const isUpcoming = release.date > today;
+
 ---
 
 <Layout title={`${release.artist} — Label`} yoastHead={raw.yoast_head}>
   <main class="main">
 
     <!-- Aktiv release-rad -->
+    {isUpcoming
+      ? <h2 class="upcoming-header">Upcoming releases</h2>
+      : release.date && <span class="year">{release.date.slice(0, 4)}</span>
+    }
     <ul class="release-list">
       <li class="release-item">
-        <div class="release-row active">
-          <span class="release-artist">({release.artist})</span>
-          <span class="release-catalog">({release.catalog})</span>
+        <div class={isUpcoming ? "release-row upcoming" : "release-row active"}>
+          {(release as any).artistSlug
+            ? <a href={`/artist/${(release as any).artistSlug}`} class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</a>
+            : <span class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</span>
+          }
+          <span class={isUpcoming ? "release-catalog upcoming-catalog" : "release-catalog"}>({release.catalog})</span>
           <div class="release-thumb">
             {release.images.length > 0
               ? <img src={release.images[0]} alt={release.artist} />
@@ -65,15 +85,16 @@ const otherReleases = allReleases
           </div>
         </div>
 
-        <div class="release-detail">
+        <div class={isUpcoming ? "release-detail upcoming-detail" : "release-detail"}>
           <div class="detail-inner">
 
             <div class="detail-content">
               <div class="meta-columns">
 
                 <div class="meta-fields">
+                  {release.title && <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>}
                   {release.format && <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>}
-                  {release.date && <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{release.date}</span></div>}
+                  {release.date && <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{formatDate(release.date)}</span></div>}
                   {release.pressRelease && <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease} class="meta-link">Download</a></div>}
                   {release.artistBiography && <a href={release.artistBiography} class="meta-link">Artist Biography download</a>}
                   {release.artwork && <div class="meta-row"><span class="meta-label">Artwork:</span> <span class="meta-value">{release.artwork}</span></div>}
@@ -100,6 +121,12 @@ const otherReleases = allReleases
                 {release.shop && <a href={release.shop} class="meta-link">Shop</a>}
               </div>
 
+              {release.stream && release.stream.includes('bandcamp.com') && (
+                <div class="bandcamp-embed">
+                  <iframe src={release.stream} seamless style="border:0; width:100%; height:120px;"></iframe>
+                </div>
+              )}
+
               <div class="social-icons">
                 {release.instagram && <a href={release.instagram}><img src="/icons/instagram.svg" alt="Instagram" /></a>}
                 {release.bandcamp && <a href={release.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" /></a>}
@@ -108,7 +135,7 @@ const otherReleases = allReleases
             </div>
 
             <div class="detail-image-wrap" data-slideshow={release.title}>
-              <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
+              <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
               {release.images.length > 0
                 ? release.images.map((src, i) => (
                     <img
@@ -121,7 +148,7 @@ const otherReleases = allReleases
                   ))
                 : <div class="image-placeholder"></div>
               }
-              <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
+              <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
             </div>
 
           </div>
@@ -129,63 +156,37 @@ const otherReleases = allReleases
       </li>
     </ul>
 
-    <!-- Övriga releases -->
-    <ul class="release-list">
-      {otherReleases.map((r) => (
-        <li class="release-item">
-          <a href={`/label/${r.slug}`} class="release-row">
-            <span class="release-artist">({r.artist})</span>
-            <span class="release-catalog">({r.catalog})</span>
-            <div class="release-thumb">
-              {r.image
-                ? <img src={r.image} alt={r.artist} />
-                : <div class="thumb-placeholder"></div>
-              }
-            </div>
-          </a>
-        </li>
-      ))}
-    </ul>
-
-    <section class="back">
-      <a href="/label" class="back-btn">SEE ALL RELEASES</a>
+    <section class="btn-section">
+      <a href="/label" class="primary-btn">SEE ALL RELEASES</a>
     </section>
 
   </main>
 </Layout>
 
 <script>
-  document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((wrap) => {
-    const images = wrap.querySelectorAll<HTMLImageElement>('img.detail-image');
-    if (images.length <= 1) return;
-
-    let current = 0;
-
-    const show = (index: number) => {
-      images.forEach((img, i) => {
-        img.style.display = i === index ? 'block' : 'none';
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((wrap) => {
+      const images = wrap.querySelectorAll<HTMLImageElement>('img.detail-image');
+      if (images.length <= 1) return;
+      let current = 0;
+      const show = (index: number) => {
+        images.forEach((img, i) => { img.style.display = i === index ? 'block' : 'none'; });
+      };
+      wrap.querySelector('.nav-prev')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        current = (current - 1 + images.length) % images.length;
+        show(current);
       });
-    };
-
-    wrap.querySelector('.nav-prev')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      current = (current - 1 + images.length) % images.length;
-      show(current);
-    });
-
-    wrap.querySelector('.nav-next')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      current = (current + 1) % images.length;
-      show(current);
+      wrap.querySelector('.nav-next')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        current = (current + 1) % images.length;
+        show(current);
+      });
     });
   });
 </script>
 
 <style>
-  .main {
-    padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 120px);
-  }
-
   .release-list {
     list-style: none;
     margin: 0 0 48px;
@@ -199,35 +200,69 @@ const otherReleases = allReleases
     gap: 16px;
     width: 100%;
     padding: 12px 0;
-    border-bottom: 1px solid #727373;
+    border-top: 1px solid var(--color-gray);
+    border-bottom: 1px solid var(--color-gray);
     background: none;
     border-left: none;
     border-right: none;
     text-decoration: none;
     text-align: left;
-    margin-bottom: -1px;
   }
 
   .release-row.active {
-    border-bottom-color: #ed1c24;
+    border-top-color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
   }
 
-  .release-row:hover .release-artist,
+  .release-row.upcoming {
+    border-top-color: var(--color-gray);
+    border-bottom-color: var(--color-gray);
+  }
+
   .release-row.active .release-artist {
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
-  .release-artist {
+  .upcoming-artist {
+    color: var(--color-gray-light) !important;
+  }
+
+  .year {
+    display: block;
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ffffff;
-    transition: color 0.15s;
+    color: var(--color-primary);
+    margin-bottom: 8px;
+  }
+
+  .upcoming-header {
+    display: block;
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--color-gray-light);
+    margin-bottom: 8px;
   }
 
   .release-catalog {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ed1c24;
+    color: var(--color-primary);
+  }
+
+  .upcoming-catalog {
+    color: var(--color-gray-light);
+  }
+
+  .release-artist {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+
+  a.release-artist:hover {
+    text-decoration: underline;
   }
 
   .release-thumb {
@@ -246,12 +281,17 @@ const otherReleases = allReleases
   .thumb-placeholder {
     width: 64px;
     height: 64px;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .release-detail {
-    border-bottom: 1px solid #727373;
+    border-bottom: 1px solid var(--color-primary);
   }
+
+  .release-detail.upcoming-detail {
+    border-bottom-color: var(--color-gray);
+  }
+
 
   .detail-inner {
     display: grid;
@@ -313,19 +353,19 @@ const otherReleases = allReleases
   .meta-label {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .meta-value {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   .meta-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
     text-decoration: underline;
     display: block;
     line-height: 1.6;
@@ -381,7 +421,7 @@ const otherReleases = allReleases
   .image-placeholder {
     width: 100%;
     aspect-ratio: 3 / 4;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .nav-btn {
@@ -390,9 +430,10 @@ const otherReleases = allReleases
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #ed1c24;
+    color: var(--color-primary);
     font-family: "Space Mono", monospace;
-    font-size: 24px;
+    font-size: 54px;
+    font-weight: 400;
     cursor: pointer;
     padding: 8px;
     z-index: 1;
@@ -401,38 +442,5 @@ const otherReleases = allReleases
   .nav-prev { left: 12px; }
   .nav-next { right: 12px; }
 
-  .back {
-    display: flex;
-    justify-content: center;
-    margin-top: clamp(40px, 8vw, 80px);
-  }
 
-  .back-btn {
-    font-family: "Space Mono", monospace;
-    font-weight: 700;
-    font-size: clamp(18px, 3vw, 42px);
-    color: #000000;
-    padding: 8px 20px;
-    text-decoration: none;
-    letter-spacing: 0.05em;
-    background-color: #ed1c24;
-    display: block;
-    width: 100%;
-    text-align: center;
-    border: 3px solid #000000;
-    box-sizing: border-box;
-  }
-
-  @media (min-width: 700px) {
-    .back-btn {
-      display: inline-block;
-      width: auto;
-    }
-  }
-
-  .back-btn:hover {
-    background-color: #000000;
-    color: #ed1c24;
-    border: 3px solid #ed1c24;
-  }
 </style>

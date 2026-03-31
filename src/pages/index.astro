@@ -1,21 +1,84 @@
 ---
+import Layout from '../layouts/layout.astro'
+import { Image } from 'astro:assets'
+import imgMerchFallback from '../assets/images/home/merch.png'
+import imgReleasesFallback from '../assets/images/home/releases.png'
+import imgEventsFallback from '../assets/images/home/events.png'
+
+let merchSrc: string | null = null
+let releasesSrc: string | null = null
+let eventsSrc: string | null = null
+let newsletterUrl: string = '#'
+let whatsappUrl: string = '#'
+let yoastHead: string | null = null
+
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=startpage&acf_format=standard`)
+  if (res.ok) {
+    const [page] = await res.json()
+    merchSrc     = page?.acf?.home_merch_image?.sizes?.large    ?? page?.acf?.home_merch_image?.url    ?? null
+    releasesSrc  = page?.acf?.home_releases_image?.sizes?.large ?? page?.acf?.home_releases_image?.url ?? null
+    eventsSrc    = page?.acf?.home_events_image?.sizes?.large   ?? page?.acf?.home_events_image?.url   ?? null
+    newsletterUrl = page?.acf?.newsletter_url || '#'
+    whatsappUrl   = page?.acf?.whatsapp_url   || '#'
+    yoastHead    = page?.yoast_head ?? null
+  }
+} catch {}
 ---
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
-    <title>Spice Recordings</title>
-  </head>
-  <body>
-    <main>
-      <img src="/images/logos/logo-99.png" alt="Spice Recordings" class="logo" />
+
+<Layout title="Home" description="Spice 99 — record label and club at Götgatan 99 in Stockholm. Releases, events and merchandise." yoastHead={yoastHead}>
+  <main class="main">
+
+    <!-- Tre kolumner: Label, Shop, Club -->
+    <section class="columns">
+
+      <a href="/label" class="column">
+        <div class="column-image-wrap">
+          {releasesSrc
+            ? <img src={releasesSrc} alt="" class="column-image" loading="eager" fetchpriority="high" />
+            : <Image src={imgReleasesFallback} alt="" class="column-image" loading="eager" fetchpriority="high" />
+          }
+        </div>
+        <span class="column-label">LABEL</span>
+      </a>
+
+      <a href="/shop" class="column">
+        <div class="column-image-wrap">
+          {merchSrc
+            ? <img src={merchSrc} alt="" class="column-image" loading="lazy" />
+            : <Image src={imgMerchFallback} alt="" class="column-image" loading="lazy" />
+          }
+        </div>
+        <span class="column-label">SHOP</span>
+      </a>
+
+      <a href="/club" class="column">
+        <div class="column-image-wrap">
+          {eventsSrc
+            ? <img src={eventsSrc} alt="" class="column-image" loading="lazy" />
+            : <Image src={imgEventsFallback} alt="" class="column-image" loading="lazy" />
+          }
+        </div>
+        <span class="column-label">CLUB</span>
+      </a>
+
+    </section>
+
+    <!-- JOIN THE COMMUNITY -->
+    <section class="btn-section community-btns">
+      <button class="primary-btn" id="newsletter-btn">JOIN NEWSLETTER</button>
+      <a href={whatsappUrl} class="primary-btn">JOIN WHATSAPP</a>
+    </section>
+
+  </main>
+
+  <!-- Newsletter popup -->
+  <div class="newsletter-modal" id="newsletter-modal" aria-modal="true" role="dialog" aria-label="Newsletter signup">
+    <div class="newsletter-modal-inner">
+      <button class="modal-close" id="modal-close" aria-label="Stäng">&times;</button>
       <form
         class="newsletter-form"
+        id="newsletter-form"
         action="https://93e4a0dd.sibforms.com/serve/MUIFAN87MdWgvdtsTL0xPTkr1Nj0WygppB3JBUOH65XJzjmjQzjZy8dGBT6w1Do2glPZoBiYpbxFgsp19EKieIhfBywX1h6GwRUMma_JSm5k886U_lzwDi7bT4OIYRPVAfyRbtjpnAYFqPd3h9HtZnDfis1eD1cLuqk0juTHdr_y1M5HSuZI4LnRjQAjNP30jTBAwBCslGXRXeVQ"
         method="POST"
       >
@@ -26,36 +89,159 @@
           required
           class="newsletter-input"
         />
-        <button type="submit" class="newsletter-btn">SUBSCRIBE</button>
+        <button type="submit" class="newsletter-submit">SUBSCRIBE</button>
       </form>
-    </main>
-  </body>
-</html>
+      <p class="newsletter-success" id="newsletter-success">Thanks for subscribing!</p>
+    </div>
+  </div>
+
+</Layout>
+
+<script>
+  const btn = document.getElementById('newsletter-btn')
+  const modal = document.getElementById('newsletter-modal')
+  const closeBtn = document.getElementById('modal-close')
+  const form = document.getElementById('newsletter-form') as HTMLFormElement | null
+  const success = document.getElementById('newsletter-success')
+
+  btn?.addEventListener('click', () => {
+    modal?.classList.add('is-open')
+  })
+
+  closeBtn?.addEventListener('click', () => {
+    modal?.classList.remove('is-open')
+  })
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('is-open')
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') modal?.classList.remove('is-open')
+  })
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const data = new FormData(form)
+    try {
+      await fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' })
+    } catch {}
+    form.style.display = 'none'
+    if (success) success.style.display = 'block'
+  })
+</script>
 
 <style>
-  *, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
+  .main {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Kolumner — en på mobil, tre på desktop */
+  .columns {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
     padding: 0;
   }
 
-  body {
-    background-color: #000000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
+  @media (min-width: 700px) {
+    .columns {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 30px;
+    }
   }
 
-  main {
+  .column {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-decoration: none;
+    align-self: start;
+  }
+
+  /* Mobil: Label (1), Shop (2), Club (3) */
+  a[href="/label"] { order: 1; }
+  a[href="/shop"]  { order: 2; }
+  a[href="/club"]  { order: 3; }
+
+  @media (min-width: 700px) {
+    a[href="/label"] { order: unset; }
+    a[href="/shop"]  { order: unset; }
+    a[href="/club"]  { order: unset; }
+  }
+
+  .column-image-wrap {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+  }
+
+  .column-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .column-label {
+    font-family: "Space Mono", monospace;
+    font-weight: 700;
+    font-size: clamp(20px, 3vw, 32px);
+    color: var(--color-primary);
+    letter-spacing: 0.02em;
+    display: block;
+  }
+
+  .community-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  /* Newsletter modal */
+  .newsletter-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .newsletter-modal.is-open {
+    display: flex;
+  }
+
+  .newsletter-modal-inner {
+    position: relative;
+    background: #000;
+    border: 2px solid var(--color-primary);
+    padding: 48px 32px 40px;
+    width: min(420px, 90vw);
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px;
+    gap: 24px;
   }
 
-  .logo {
-    width: min(480px, 80vw);
+  .modal-close {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    background: none;
+    border: none;
+    color: var(--color-gray-light);
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+  }
+
+  .modal-close:hover {
+    color: #fff;
   }
 
   .newsletter-form {
@@ -63,14 +249,14 @@
     flex-direction: column;
     align-items: center;
     gap: 16px;
-    width: min(400px, 90vw);
+    width: 100%;
   }
 
   .newsletter-input {
     width: 100%;
     background: transparent;
-    border: 2px solid #ed1c24;
-    color: #ffffff;
+    border: 2px solid var(--color-primary);
+    color: #fff;
     font-family: "Space Mono", monospace;
     font-size: 16px;
     font-weight: 700;
@@ -80,16 +266,16 @@
   }
 
   .newsletter-input::placeholder {
-    color: #727373;
+    color: var(--color-gray-dark);
   }
 
   .newsletter-input:focus {
-    border-color: #ffffff;
+    border-color: #fff;
   }
 
-  .newsletter-btn {
-    background-color: #ed1c24;
-    color: #000000;
+  .newsletter-submit {
+    background-color: var(--color-primary);
+    color: #000;
     font-family: "Space Mono", monospace;
     font-size: 16px;
     font-weight: 700;
@@ -99,7 +285,16 @@
     cursor: pointer;
   }
 
-  .newsletter-btn:hover {
-    background-color: #ffffff;
+  .newsletter-submit:hover {
+    background-color: #fff;
+  }
+
+  .newsletter-success {
+    display: none;
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+    text-align: center;
   }
 </style>

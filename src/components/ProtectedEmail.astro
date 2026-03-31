@@ -9,14 +9,30 @@ const encoded = Buffer.from(`${user}@${domain}`).toString('base64');
 
 <span class="protected-email" data-e={encoded}></span>
 
+<style is:global>
+  .protected-email a {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .protected-email a:hover {
+    text-decoration: underline;
+  }
+</style>
+
 <script>
-  document.querySelectorAll<HTMLElement>('.protected-email').forEach((el) => {
-    const encoded = el.dataset.e;
-    if (!encoded) return;
-    const email = atob(encoded);
-    const a = document.createElement('a');
-    a.href = `mailto:${email}`;
-    a.textContent = email;
-    el.appendChild(a);
-  });
+  function initProtectedEmails() {
+    document.querySelectorAll<HTMLElement>('.protected-email').forEach((el) => {
+      if (el.querySelector('a')) return;
+      const encoded = el.dataset.e;
+      if (!encoded) return;
+      const email = atob(encoded);
+      const a = document.createElement('a');
+      a.href = `mailto:${email}`;
+      a.textContent = email;
+      el.appendChild(a);
+    });
+  }
+  document.addEventListener('astro:page-load', initProtectedEmails);
 </script>

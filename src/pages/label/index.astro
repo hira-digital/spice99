@@ -1,281 +1,464 @@
 ---
 import Layout from '../../layouts/layout.astro'
-
-const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
-const data = await res.json();
-
 const today = new Date().toISOString().slice(0, 10).replace(/-/g, ''); // YYYYMMDD
 
-const allReleases = data.map((r: any) => ({
-  id: r.slug,
-  artist: r.acf.artist ?? r.title.rendered,
-  catalog: r.acf.catalog ?? '',
-  images: (r.acf.images ?? []).map((img: any) => img.url),
-  title: r.title.rendered,
-  format: r.acf.format ?? '',
-  date: r.acf.date ?? '',
-  pressRelease: r.acf.press_release?.url ?? null,
-  artistBiography: r.acf.artist_biography?.url ?? null,
-  artwork: r.acf.artwork ?? '',
-  producer: r.acf.producer ?? '',
-  photo: r.acf.photo ?? '',
-  mixing: r.acf.mixing ?? '',
-  studio: r.acf.studio ?? '',
-  mastering: r.acf.mastering ?? '',
-  pressPack: r.acf.press_pack?.url ?? null,
-  stream: r.acf.stream ?? null,
-  buyDigital: r.acf.buy_digital ?? null,
-  shop: r.acf.shop ?? null,
-  instagram: r.acf.instagram ?? null,
-  bandcamp: r.acf.bandcamp ?? null,
-  spotify: r.acf.spotify ?? null,
-  tracklist: r.acf.tracklist ? r.acf.tracklist.split('\n').filter(Boolean) : [],
-}));
+const normalizeDate = (raw: string | null): string => {
+  if (!raw) return '';
+  if (raw.includes('/')) {
+    const [d, m, y] = raw.split('/');
+    return y + m.padStart(2, '0') + d.padStart(2, '0');
+  }
+  return raw.replace(/-/g, '');
+};
 
-const releases = allReleases.filter((r: any) => !r.date || r.date <= today);
-const upcoming = allReleases.filter((r: any) => r.date > today);
+const toArtistSlug = (name: string) =>
+  name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+
+const parseArtistSlug = (raw: string | null): string | null => {
+  if (!raw) return null;
+  try { return new URL(raw).pathname.replace(/^\/artists\//, '').replace(/\/$/, ''); } catch {}
+  return raw;
+};
+
+let releases: any[] = [];
+let upcoming: any[] = [];
+let labelDescription: string | null = null;
+let yoastHead: string | null = null;
+
+try {
+  const pageRes = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=label&acf_format=standard`);
+  if (pageRes.ok) {
+    const [p] = await pageRes.json();
+    yoastHead = p?.yoast_head ?? null;
+    labelDescription = p?.acf?.label_description ?? null;
+  }
+} catch {}
+
+try {
+  const res = await fetch(`${import.meta.env.WP_API_URL}/releases?acf_format=standard&per_page=100`);
+  if (res.ok) {
+    const data = await res.json();
+    if (data.length > 0) {
+      const allReleases = data.map((r: any) => ({
+        id: r.slug,
+        artist: r.acf.artist ?? r.title.rendered,
+        artistSlug: parseArtistSlug(r.acf.artist_slug ?? null),
+        catalog: r.acf.catalog ?? '',
+        images: Array.isArray(r.acf.images) ? r.acf.images.map((img: any) => img.url) : [],
+        title: r.title.rendered,
+        format: r.acf.format ?? '',
+        date: normalizeDate(r.acf.date),
+        pressRelease: r.acf.press_release?.url ?? null,
+        artistBiography: r.acf.artist_biography?.url ?? null,
+        artwork: r.acf.artwork ?? '',
+        producer: r.acf.producer ?? '',
+        photo: r.acf.photo ?? '',
+        mixing: r.acf.mixing ?? '',
+        studio: r.acf.studio ?? '',
+        mastering: r.acf.mastering ?? '',
+        pressPack: r.acf.press_pack?.url ?? null,
+        stream: r.acf.stream ?? null,
+        buyDigital: r.acf.buy_digital ?? null,
+        shop: r.acf.shop ?? null,
+        instagram: r.acf.instagram ?? null,
+        bandcamp: r.acf.bandcamp ?? null,
+        spotify: r.acf.spotify ?? null,
+        tracklist: r.acf.tracklist ? r.acf.tracklist.split('\n').filter(Boolean) : [],
+      }));
+      releases = allReleases.filter((r: any) => !r.date || r.date <= today).sort((a: any, b: any) => b.date.localeCompare(a.date));
+      upcoming = allReleases.filter((r: any) => r.date > today).sort((a: any, b: any) => a.date.localeCompare(b.date));
+    }
+  }
+} catch {}
+
+const formatDate = (d: string) => d.length === 8 ? `${d.slice(6,8)}/${d.slice(4,6)}/${d.slice(0,4)}` : d;
+
+// Gruppera releases per år, nyast år och nyast datum först
+const releasesByYear = releases.reduce((acc: Record<string, typeof releases>, r) => {
+  const year = r.date ? r.date.slice(0, 4) : 'Unknown';
+  if (!acc[year]) acc[year] = [];
+  acc[year].push(r);
+  return acc;
+}, {});
+Object.values(releasesByYear).forEach(group => group.sort((a, b) => b.date.localeCompare(a.date)));
+const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Number(a));
 ---
 
-<Layout title="Label">
+<Layout title="Label" yoastHead={yoastHead}>
   <main class="main">
 
-    <span class="year">2026</span>
+    {labelDescription && (
+      <section class="label-about">
+        <p class="label-description">{labelDescription}</p>
+      </section>
+    )}
 
-    <ul class="release-list">
-      {releases.map((release) => (
-        <li class="release-item">
-
-          <button class="release-row" data-id={release.id} aria-expanded="false">
-            <span class="release-artist">({release.artist})</span>
-            <span class="release-catalog">({release.catalog})</span>
-            <div class="release-thumb">
-              {release.images?.length
-                ? <img src={release.images[0]} alt={release.artist} />
-                : <div class="thumb-placeholder"></div>
-              }
-            </div>
-          </button>
-
-          <div class="release-detail" id={`detail-${release.id}`} hidden>
-            <div class="detail-inner">
-
-              <!-- Vänster: text -->
-              <div class="detail-content">
-                <div class="meta-columns">
-
-                  <div class="meta-fields">
-                    {release.title && <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>}
-                    {release.format && <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>}
-                    {release.date && <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{release.date}</span></div>}
-                    {release.pressRelease && <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease} class="meta-link">Download</a></div>}
-                    {release.artistBiography && <a href={release.artistBiography} class="meta-link">Artist Biography download</a>}
-                    {release.artwork && <div class="meta-row"><span class="meta-label">Artwork:</span> <span class="meta-value">{release.artwork}</span></div>}
-                    {release.producer && <div class="meta-row"><span class="meta-label">Producer:</span> <span class="meta-value">{release.producer}</span></div>}
-                    {release.photo && <div class="meta-row"><span class="meta-label">Photo:</span> <span class="meta-value">{release.photo}</span></div>}
-                    {release.mixing && <div class="meta-row"><span class="meta-label">Mixing:</span> <span class="meta-value">{release.mixing}</span></div>}
-                    {release.studio && <div class="meta-row"><span class="meta-label">Studio:</span> <span class="meta-value">{release.studio}</span></div>}
-                    {release.mastering && <div class="meta-row"><span class="meta-label">Mastering:</span> <span class="meta-value">{release.mastering}</span></div>}
-                    {release.pressPack && <a href={release.pressPack} class="meta-link">Press Pack Download</a>}
-                  </div>
-
-                  {release.tracklist && (
-                    <div class="tracklist">
-                      <span class="meta-label">Tracklist:</span>
-                      {release.tracklist.map((track) => <div class="meta-value">{track}</div>)}
+    {upcoming.length > 0 && (
+      <>
+        <h2 class="upcoming-header">Upcoming releases</h2>
+        <ul class="upcoming-release-list">
+          {upcoming.map((release) => {
+            const artistSlug = (release as any).artistSlug ?? toArtistSlug(release.artist);
+            return (
+              <li class="release-item">
+                <div class="release-row-wrap upcoming-wrap">
+                  <button class="upcoming-release-row" data-id={release.id} aria-expanded="false">
+                    <a href={`/artist/${artistSlug}`} class="upcoming-release-artist" onclick="event.stopPropagation()">({release.artist})</a>
+                    <span class="upcoming-release-catalog">({release.catalog})</span>
+                  </button>
+                  <a href={`/artist/${artistSlug}`} class="upcoming-release-thumb" aria-label={`View ${release.artist}`}>
+                    {release.images?.length
+                      ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
+                      : <div class="thumb-placeholder"></div>
+                    }
+                  </a>
+                </div>
+                <div class="upcoming-release-detail" id={`detail-${release.id}`} hidden>
+                  <div class="detail-inner">
+                    <div class="detail-content">
+                      <div class="meta-columns">
+                        <div class="meta-fields">
+                          {release.title && <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>}
+                          {release.format && <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>}
+                          {release.date && <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{formatDate(release.date)}</span></div>}
+                          {release.pressRelease && <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease} class="meta-link">Download</a></div>}
+                          {release.artistBiography && <a href={release.artistBiography} class="meta-link">Artist Biography download</a>}
+                          {release.producer && <div class="meta-row"><span class="meta-label">Producer:</span> <span class="meta-value">{release.producer}</span></div>}
+                          {release.mixing && <div class="meta-row"><span class="meta-label">Mixing:</span> <span class="meta-value">{release.mixing}</span></div>}
+                          {release.studio && <div class="meta-row"><span class="meta-label">Studio:</span> <span class="meta-value">{release.studio}</span></div>}
+                          {release.mastering && <div class="meta-row"><span class="meta-label">Mastering:</span> <span class="meta-value">{release.mastering}</span></div>}
+                        </div>
+                        {release.tracklist?.length > 0 && (
+                          <div class="tracklist">
+                            <span class="meta-label">Tracklist:</span>
+                            {release.tracklist.map((track) => <div class="meta-value">{track}</div>)}
+                          </div>
+                        )}
+                      </div>
+                      <div class="social-icons">
+                        {release.instagram && <a href={release.instagram}><img src="/icons/instagram.svg" alt="Instagram" /></a>}
+                        {release.bandcamp && <a href={release.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" /></a>}
+                        {release.spotify && <a href={release.spotify}><img src="/icons/spotify.svg" alt="Spotify" /></a>}
+                      </div>
                     </div>
-                  )}
+                    <div class="detail-image-wrap" data-slideshow={release.id}>
+                      <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
+                      {release.images?.length
+                        ? release.images.map((src, i) => (
+                            <img src={src} alt={release.artist} class="detail-image" data-index={i} style={i === 0 ? "" : "display:none"} loading="lazy" />
+                          ))
+                        : <div class="image-placeholder"></div>
+                      }
+                      <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    )}
 
+    <h2 class="releases-header">RELEASES</h2>
+
+    {sortedYears.map((year) => (
+      <>
+        <span class="year">{year}</span>
+        <ul class="release-list">
+          {releasesByYear[year].map((release) => {
+            const artistSlug = (release as any).artistSlug ?? toArtistSlug(release.artist);
+            return (
+              <li class="release-item">
+                <div class="release-row-wrap">
+                  <button class="release-row" data-id={release.id} aria-expanded="false">
+                    <a href={`/artist/${artistSlug}`} class="release-artist" onclick="event.stopPropagation()">({release.artist})</a>
+                    <span class="release-catalog">({release.catalog})</span>
+                  </button>
+                  <a href={`/artist/${artistSlug}`} class="release-thumb" aria-label={`View ${release.artist}`}>
+                    {release.images?.length
+                      ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
+                      : <div class="thumb-placeholder"></div>
+                    }
+                  </a>
                 </div>
 
-                <div class="detail-links">
-                  {release.stream && <a href={release.stream} class="meta-link">Stream</a>}
-                  {release.buyDigital && <a href={release.buyDigital} class="meta-link">Buy digital</a>}
-                  {release.shop && <a href={release.shop} class="meta-link">Shop</a>}
+                <div class="release-detail" id={`detail-${release.id}`} hidden>
+                  <div class="detail-inner">
+                    <div class="detail-content">
+                      <div class="meta-columns">
+                        <div class="meta-fields">
+                          {release.title && <div class="meta-row"><span class="meta-label">Title:</span> <span class="meta-value">{release.title}</span></div>}
+                          {release.format && <div class="meta-row"><span class="meta-label">Format:</span> <span class="meta-value">{release.format}</span></div>}
+                          {release.date && <div class="meta-row"><span class="meta-label">Date:</span> <span class="meta-value">{formatDate(release.date)}</span></div>}
+                          {release.pressRelease && <div class="meta-row"><span class="meta-label">Press Release:</span> <a href={release.pressRelease} class="meta-link">Download</a></div>}
+                          {release.artistBiography && <a href={release.artistBiography} class="meta-link">Artist Biography download</a>}
+                          {release.artwork && <div class="meta-row"><span class="meta-label">Artwork:</span> <span class="meta-value">{release.artwork}</span></div>}
+                          {release.producer && <div class="meta-row"><span class="meta-label">Producer:</span> <span class="meta-value">{release.producer}</span></div>}
+                          {release.photo && <div class="meta-row"><span class="meta-label">Photo:</span> <span class="meta-value">{release.photo}</span></div>}
+                          {release.mixing && <div class="meta-row"><span class="meta-label">Mixing:</span> <span class="meta-value">{release.mixing}</span></div>}
+                          {release.studio && <div class="meta-row"><span class="meta-label">Studio:</span> <span class="meta-value">{release.studio}</span></div>}
+                          {release.mastering && <div class="meta-row"><span class="meta-label">Mastering:</span> <span class="meta-value">{release.mastering}</span></div>}
+                          {release.pressPack && <a href={release.pressPack} class="meta-link">Press Pack Download</a>}
+                        </div>
+                        {release.tracklist && (
+                          <div class="tracklist">
+                            <span class="meta-label">Tracklist:</span>
+                            {release.tracklist.map((track) => <div class="meta-value">{track}</div>)}
+                          </div>
+                        )}
+                      </div>
+                      <div class="detail-links">
+                        <a href={`/label/${release.id}`} class="meta-link">View release page →</a>
+                        {release.stream && <a href={release.stream} class="meta-link">Stream</a>}
+                        {release.buyDigital && <a href={release.buyDigital} class="meta-link">Buy digital</a>}
+                        {release.shop && <a href={release.shop} class="meta-link">Shop</a>}
+                      </div>
+                      <div class="social-icons">
+                        {release.instagram && <a href={release.instagram}><img src="/icons/instagram.svg" alt="Instagram" /></a>}
+                        {release.bandcamp && <a href={release.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" /></a>}
+                        {release.spotify && <a href={release.spotify}><img src="/icons/spotify.svg" alt="Spotify" /></a>}
+                      </div>
+                    </div>
+                    <div class="detail-image-wrap" data-slideshow={release.id}>
+                      <button class="nav-btn nav-prev" aria-label="Previous">&lt;</button>
+                      {release.images?.length
+                        ? release.images.map((src, i) => (
+                            <img src={src} alt={release.artist} class="detail-image" data-index={i} width="600" height="600" style={i === 0 ? "" : "display:none"} loading="lazy" />
+                          ))
+                        : <div class="image-placeholder"></div>
+                      }
+                      <button class="nav-btn nav-next" aria-label="Next">&gt;</button>
+                    </div>
+                  </div>
                 </div>
 
-                <div class="social-icons">
-                  {release.instagram && <a href={release.instagram}><img src="/icons/instagram.svg" alt="Instagram" /></a>}
-                  {release.bandcamp && <a href={release.bandcamp}><img src="/icons/bandcamp.svg" alt="Bandcamp" /></a>}
-                  {release.spotify && <a href={release.spotify}><img src="/icons/spotify.svg" alt="Spotify" /></a>}
-                </div>
-              </div>
-
-              <!-- Höger: bildspel -->
-              <div class="detail-image-wrap" data-slideshow={release.id}>
-                <button class="nav-btn nav-prev" aria-label="Föregående">&lt;</button>
-                {release.images?.length
-                  ? release.images.map((src, i) => (
-                      <img
-                        src={src}
-                        alt={release.artist}
-                        class="detail-image"
-                        data-index={i}
-                        style={i === 0 ? "" : "display:none"}
-                      />
-                    ))
-                  : <div class="image-placeholder"></div>
-                }
-                <button class="nav-btn nav-next" aria-label="Nästa">&gt;</button>
-              </div>
-
-            </div>
-          </div>
-
-        </li>
-      ))}
-    </ul>
-
-    <span class="upcoming-header">Upcoming releases</span>
-
-    <ul class="release-list">
-      {upcoming.map((release) => (
-        <li class="release-item">
-          <button class="release-row" data-id={release.id} aria-expanded="false">
-            <span class="release-artist">({release.artist})</span>
-            <span class="release-catalog">({release.catalog})</span>
-            <div class="release-thumb thumb-placeholder"></div>
-          </button>
-          <div class="release-detail" id={`detail-${release.id}`} hidden>
-            <div class="detail-inner">
-              <div class="detail-meta">
-                <div class="meta-fields">
-                  <div class="meta-row"><span class="meta-label">Title:</span></div>
-                  <div class="meta-row"><span class="meta-label">Format:</span></div>
-                  <div class="meta-row"><span class="meta-label">Date:</span></div>
-                </div>
-              </div>
-              <div class="detail-image-wrap">
-                <div class="image-placeholder"></div>
-              </div>
-            </div>
-          </div>
-        </li>
-      ))}
-    </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </>
+    ))}
 
   </main>
 </Layout>
 
 <script>
-  // Accordion
-  const rows = document.querySelectorAll<HTMLButtonElement>('.release-row');
+  function initLabel() {
+    // Accordion
+    const rows = document.querySelectorAll<HTMLButtonElement>('.release-row, .upcoming-release-row');
 
-  rows.forEach((row) => {
-    row.addEventListener('click', () => {
-      const id = row.dataset.id;
-      const detail = document.getElementById(`detail-${id}`);
-      const isOpen = row.getAttribute('aria-expanded') === 'true';
+    rows.forEach((row) => {
+      row.addEventListener('click', () => {
+        const id = row.dataset.id;
+        const detail = document.getElementById(`detail-${id}`);
+        const isOpen = row.getAttribute('aria-expanded') === 'true';
 
-      rows.forEach((r) => {
-        r.setAttribute('aria-expanded', 'false');
-        r.classList.remove('active');
+        rows.forEach((r) => {
+          r.setAttribute('aria-expanded', 'false');
+          r.classList.remove('active');
+        });
+        document.querySelectorAll<HTMLElement>('.release-detail, .upcoming-release-detail').forEach((d) => {
+          d.hidden = true;
+        });
+
+        if (!isOpen && detail) {
+          detail.hidden = false;
+          row.setAttribute('aria-expanded', 'true');
+          row.classList.add('active');
+          row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       });
-      document.querySelectorAll<HTMLElement>('.release-detail').forEach((d) => {
-        d.hidden = true;
-      });
+    });
 
-      if (!isOpen && detail) {
-        detail.hidden = false;
-        row.setAttribute('aria-expanded', 'true');
-        row.classList.add('active');
-        row.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Bildspel
+    document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((wrap) => {
+      const images = wrap.querySelectorAll<HTMLImageElement>('img.detail-image');
+      if (images.length <= 1) {
+        wrap.querySelectorAll<HTMLElement>('.nav-btn').forEach((btn) => btn.style.display = 'none');
+        return;
       }
-    });
-  });
 
-  // Bildspel
-  document.querySelectorAll<HTMLElement>('[data-slideshow]').forEach((wrap) => {
-    const images = wrap.querySelectorAll<HTMLImageElement>('img.detail-image');
-    if (images.length <= 1) return;
+      let current = 0;
 
-    let current = 0;
+      const show = (index: number) => {
+        images.forEach((img, i) => {
+          img.style.display = i === index ? 'block' : 'none';
+        });
+      };
 
-    const show = (index: number) => {
-      images.forEach((img, i) => {
-        img.style.display = i === index ? 'block' : 'none';
+      wrap.querySelector('.nav-prev')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        current = (current - 1 + images.length) % images.length;
+        show(current);
       });
-    };
 
-    wrap.querySelector('.nav-prev')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      current = (current - 1 + images.length) % images.length;
-      show(current);
+      wrap.querySelector('.nav-next')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        current = (current + 1) % images.length;
+        show(current);
+      });
     });
+  }
 
-    wrap.querySelector('.nav-next')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      current = (current + 1) % images.length;
-      show(current);
-    });
-  });
+  document.addEventListener('astro:page-load', initLabel);
 </script>
 
 <style>
-  .main {
-    padding: clamp(16px, 3vw, 40px) clamp(16px, 3vw, 40px) clamp(60px, 8vw, 120px);
+  /* Om-sektion */
+  .label-about {
+    margin-bottom: 48px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--color-primary);
+  }
+
+  .label-description {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-text);
+    line-height: 1.7;
+    margin: 0;
+    max-width: 720px;
+  }
+
+  .releases-header {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-primary);
+    margin: 0 0 24px;
+    letter-spacing: 0.05em;
   }
 
   .year {
     display: block;
     font-family: "Space Mono", monospace;
-    font-size: 14px;
-    color: #727373;
+    font-size: 16px;
+    color: var(--color-primary);
     margin-bottom: 8px;
   }
 
-  .release-list {
+  .release-list,
+  .upcoming-release-list {
     list-style: none;
     margin: 0 0 48px;
-    padding: 0;
+    padding: 0 0 1px;
   }
 
-  /* Rad */
-  .release-row {
+  /* Row wrapper — grid with button + thumb link */
+  .release-row-wrap {
     display: grid;
-    grid-template-columns: 1fr 1fr 64px;
+    grid-template-columns: 1fr 64px;
     align-items: center;
-    gap: 16px;
-    width: 100%;
-    padding: 12px 0;
-    border-top: 1px solid #727373;
-    border-bottom: 1px solid #727373;
-    background: none;
-    border-left: none;
-    border-right: none;
-    cursor: pointer;
-    text-align: left;
+    border-top: 1px solid var(--color-primary);
+    border-bottom: 1px solid var(--color-primary);
     margin-bottom: -1px;
   }
 
+  .upcoming-wrap {
+    border-top-color: var(--color-gray);
+    border-bottom-color: var(--color-gray);
+  }
+
+  /* Button covers the text columns */
+  .release-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .upcoming-release-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    min-width: 0;
+  }
+
   .release-row.active {
-    border-bottom-color: #ed1c24;
+    border-bottom-color: color-mix(in srgb, var(--color-primary) 50%, transparent);
   }
 
-  .release-row:hover .release-artist,
-  .release-row.active .release-artist {
-    color: #ed1c24;
+  .upcoming-release-row.active {
+    border-bottom-color: color-mix(in srgb, var(--color-gray) 50%, transparent);
   }
 
+  /* Artist/catalog text */
   .release-artist {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ffffff;
+    color: var(--color-primary);
+    text-decoration: none;
     transition: color 0.15s;
+  }
+
+  .release-artist:hover {
+    text-decoration: underline;
   }
 
   .release-catalog {
     font-family: "Space Mono", monospace;
     font-size: 16px;
-    color: #ed1c24;
+    color: var(--color-primary);
+    text-align: right;
   }
 
-  .release-thumb {
+  @media (min-width: 700px) {
+    .release-catalog {
+      text-align: left;
+    }
+  }
+
+  .upcoming-release-artist {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: var(--color-gray-light);
+    text-decoration: none;
+    transition: color 0.15s;
+  }
+
+  .upcoming-release-artist:hover {
+    text-decoration: underline;
+  }
+
+  .upcoming-release-catalog {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    color: var(--color-gray-light);
+    text-align: right;
+  }
+
+  @media (min-width: 700px) {
+    .upcoming-release-catalog {
+      text-align: left;
+    }
+  }
+
+  /* Thumbnail links */
+  .release-thumb,
+  .upcoming-release-thumb {
+    display: block;
     width: 64px;
     height: 64px;
     justify-self: end;
+    text-decoration: none;
   }
 
-  .release-thumb img {
+  .release-thumb img,
+  .upcoming-release-thumb img {
     width: 64px;
     height: 64px;
     object-fit: cover;
@@ -285,12 +468,18 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .thumb-placeholder {
     width: 64px;
     height: 64px;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   /* Accordion-panel */
-  .release-detail {
-    border-bottom: 1px solid #727373;
+  .release-list .release-detail {
+    border-bottom: 1px solid var(--color-primary);
+    margin-bottom: -1px;
+  }
+
+  .upcoming-release-list .upcoming-release-detail {
+    border-bottom: 1px solid var(--color-gray);
+    margin-bottom: -1px;
   }
 
   /* Mobil: en kolumn, bild överst */
@@ -356,19 +545,19 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .meta-label {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
   }
 
   .meta-value {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ffffff;
+    color: var(--color-text);
   }
 
   .meta-link {
     font-family: "Space Mono", monospace;
     font-size: 14px;
-    color: #ed1c24;
+    color: var(--color-primary);
     text-decoration: underline;
     display: block;
     line-height: 1.6;
@@ -425,7 +614,7 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .image-placeholder {
     width: 100%;
     aspect-ratio: 3 / 4;
-    background-color: #727373;
+    background-color: var(--color-gray);
   }
 
   .nav-btn {
@@ -434,9 +623,10 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #ed1c24;
+    color: var(--color-primary);
     font-family: "Space Mono", monospace;
-    font-size: 24px;
+    font-size: 54px;
+    font-weight: 400;
     cursor: pointer;
     padding: 8px;
     z-index: 1;
@@ -448,8 +638,9 @@ const upcoming = allReleases.filter((r: any) => r.date > today);
   .upcoming-header {
     display: block;
     font-family: "Space Mono", monospace;
-    font-size: 14px;
-    color: #c7c7c6;
+    font-size: 16px;
+    font-weight: normal;
+    color: var(--color-gray-light);
     margin-bottom: 8px;
   }
 </style>

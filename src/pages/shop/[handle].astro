@@ -1,0 +1,434 @@
+---
+import Layout from '../../layouts/layout.astro'
+import { shopifyFetch, ALL_PRODUCTS_QUERY, PRODUCT_QUERY } from '../../lib/shopify'
+
+export async function getStaticPaths() {
+  const { data } = await shopifyFetch(ALL_PRODUCTS_QUERY);
+  const products = data?.products?.edges ?? [];
+  return products.map(({ node }: any) => ({
+    params: { handle: node.handle },
+  }));
+}
+
+const { handle } = Astro.params;
+const { data } = await shopifyFetch(PRODUCT_QUERY, { handle });
+const product = data?.product;
+
+if (!product) return Astro.redirect('/shop');
+
+const images = product.images.edges.map(({ node }: any) => ({
+  url: node.url,
+  alt: node.altText ?? product.title,
+}));
+
+const variants = product.variants.edges.map(({ node }: any) => ({
+  id: node.id,
+  title: node.title,
+  price: parseFloat(node.price.amount),
+  currency: node.price.currencyCode,
+  available: node.availableForSale,
+}));
+
+const firstVariant = variants[0];
+const allSoldOut = variants.every(v => !v.available);
+
+const currency = firstVariant?.currency ?? 'EUR';
+const priceStr = currency === 'SEK'
+  ? `${Math.round(firstVariant?.price ?? 0)} SEK`
+  : `${firstVariant?.price.toFixed(2)} ${currency}`;
+
+const material     = product.material?.value ?? null;
+const care         = product.care?.value ?? null;
+const manufacturer = product.manufacturer?.value ?? null;
+---
+
+<Layout title={product.title}>
+  <main class="main">
+
+    <div class="product-layout">
+
+      <!-- Vänster: info -->
+      <div class="product-info">
+
+        <div class="title-box">
+          <h1 class="product-title">{product.title}</h1>
+        </div>
+
+        {product.descriptionHtml && (
+          <div class="description" set:html={product.descriptionHtml} />
+        )}
+
+        {(material || care || manufacturer) && (
+          <div class="meta-fields">
+            {material     && <div class="meta-row"><span class="meta-label">Material:</span> <span class="meta-value">{material}</span></div>}
+            {care         && <div class="meta-row"><span class="meta-label">Care:</span> <span class="meta-value">{care}</span></div>}
+            {manufacturer && <div class="meta-row"><span class="meta-label">Manufacturer:</span> <span class="meta-value">{manufacturer}</span></div>}
+          </div>
+        )}
+
+        {variants.length > 1 && !allSoldOut && (
+          <>
+          <label for="variant-select" class="sr-only">Select size</label>
+          <div class="select-wrap">
+          <select class="variant-select" id="variant-select">
+            <option value="" disabled selected hidden>Select your size</option>
+            {variants.map((v) => (
+              <option value={v.id} disabled={!v.available} data-available={v.available ? 'true' : 'false'}>
+                {v.title}{!v.available ? ' — Sold out' : ''}
+              </option>
+            ))}
+          </select>
+          </div>
+          </>
+        )}
+
+        <p id="size-notice" class="size-notice" hidden>Please select a size.</p>
+
+        <div class="cart-row">
+          <button
+            class="add-to-cart-btn"
+            id="add-to-cart"
+            data-variant={variants.length === 1 ? firstVariant?.id : ''}
+            style={allSoldOut ? 'display:none' : ''}
+          >
+            Add to cart
+          </button>
+          <button
+            class="sold-out-btn"
+            id="sold-out-btn"
+            disabled
+            style={allSoldOut ? '' : 'display:none'}
+          >
+            Sold out
+          </button>
+          <span class="product-price">{priceStr}</span>
+        </div>
+
+      </div>
+
+      <!-- Höger: bildspel -->
+      <div class="slideshow" data-slideshow>
+        <button class="nav-btn nav-prev" aria-label="Previous" style={images.length <= 1 ? 'display:none' : ''}>&lt;</button>
+        {images.map((img, i) => (
+          <img
+            src={img.url}
+            alt={img.alt}
+            class="slide-image"
+            data-index={i}
+            width="600"
+            height="800"
+            style={i === 0 ? '' : 'display:none'}
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+        ))}
+        {images.length === 0 && <div class="image-placeholder"></div>}
+        <button class="nav-btn nav-next" aria-label="Next" style={images.length <= 1 ? 'display:none' : ''}>&gt;</button>
+      </div>
+
+    </div>
+
+  </main>
+</Layout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    // Bildspel
+    const wrap = document.querySelector<HTMLElement>('[data-slideshow]');
+    if (wrap) {
+      const images = wrap.querySelectorAll<HTMLImageElement>('img.slide-image');
+      if (images.length > 1) {
+        let current = 0;
+        const show = (i: number) => images.forEach((img, idx) => { img.style.display = idx === i ? 'block' : 'none'; });
+        wrap.querySelector('.nav-prev')?.addEventListener('click', () => { current = (current - 1 + images.length) % images.length; show(current); });
+        wrap.querySelector('.nav-next')?.addEventListener('click', () => { current = (current + 1) % images.length; show(current); });
+      }
+    }
+
+    const select     = document.getElementById('variant-select') as HTMLSelectElement;
+    const addBtn     = document.getElementById('add-to-cart') as HTMLButtonElement;
+    const soldOutBtn = document.getElementById('sold-out-btn') as HTMLButtonElement;
+    const sizeNotice = document.getElementById('size-notice') as HTMLElement;
+
+    function setAvailable(variantId: string, available: boolean) {
+      addBtn.dataset.variant = variantId;
+      addBtn.style.display   = available ? '' : 'none';
+      soldOutBtn.style.display = available ? 'none' : '';
+    }
+
+    select?.addEventListener('change', () => {
+      const opt = select.options[select.selectedIndex];
+      setAvailable(select.value, opt.dataset.available === 'true');
+      if (sizeNotice) sizeNotice.hidden = true;
+    });
+
+    addBtn?.addEventListener('click', () => {
+      if (!addBtn.dataset.variant) {
+        if (sizeNotice) sizeNotice.hidden = false;
+        return;
+      }
+      if (sizeNotice) sizeNotice.hidden = true;
+      document.dispatchEvent(new CustomEvent('cart:add', {
+        detail: { variantId: addBtn.dataset.variant },
+      }));
+    });
+  });
+</script>
+
+<style>
+  .product-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  /* Mobil: bild överst */
+  .slideshow { order: -1; }
+
+  @media (min-width: 700px) {
+    .product-layout {
+      grid-template-columns: 2fr 3fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .slideshow { order: 0; }
+  }
+
+  /* Info */
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .title-box {
+    display: inline-block;
+    background-color: var(--color-gray);
+    padding: 10px 16px;
+    align-self: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .product-title {
+    font-family: "Space Mono", monospace;
+    font-size: clamp(16px, 2.5vw, 24px);
+    font-weight: 700;
+    color: var(--color-bg);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+
+  .description {
+    font-family: "Space Mono", monospace;
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--color-primary);
+    line-height: 1.7;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
+  @media (min-width: 700px) {
+    .description {
+      width: 70%;
+      margin-bottom: 100px;
+    }
+  }
+
+  .description :global(p) { margin: 0 0 10px; }
+  .description :global(a) { color: var(--color-text); }
+
+  .meta-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .meta-row {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .meta-label {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: var(--color-primary);
+    text-transform: uppercase;
+  }
+
+  .meta-value {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: var(--color-text);
+  }
+
+
+  .select-wrap {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  @media (min-width: 700px) {
+    .select-wrap {
+      display: inline-block;
+      max-width: 300px;
+    }
+  }
+
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text);
+    pointer-events: none;
+    font-size: 14px;
+  }
+
+  .variant-select {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    border: 1px solid var(--color-gray);
+    padding: 8px 40px 8px 12px;
+    cursor: pointer;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .variant-select:focus { outline: 1px solid var(--color-primary); }
+
+  .product-price-row {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .size-notice {
+    font-family: "Space Mono", monospace;
+    font-size: 14px;
+    color: var(--color-primary);
+    margin: 0;
+  }
+
+  .cart-row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 15px;
+  }
+
+  .cart-row .product-price {
+    order: -1;
+  }
+
+  @media (min-width: 700px) {
+    .cart-row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .cart-row .product-price {
+      order: 0;
+    }
+  }
+
+  .add-to-cart-btn {
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 18px;
+    background-color: var(--color-gray);
+    color: var(--color-bg);
+    border: none;
+    padding: 16px 20px 4px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    line-height: 1;
+    transition: background-color 0.15s;
+    text-align: center;
+  }
+
+  @media (min-width: 700px) {
+    .add-to-cart-btn {
+      padding: 10px 20px;
+      line-height: normal;
+      width: auto;
+    }
+  }
+
+  .add-to-cart-btn:hover {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+  }
+
+  .sold-out-btn {
+    font-family: "Dirty Bleed Display", serif;
+    font-size: 18px;
+    background-color: #3a3a3a;
+    color: var(--color-gray);
+    border: none;
+    padding: 10px 20px;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
+  .product-price {
+    font-family: "Space Mono", monospace;
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--color-text);
+  }
+
+  /* Bildspel */
+  .slideshow {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    background-color: #1a1a1a;
+  }
+
+  @media (min-width: 700px) {
+    .slideshow {
+      width: 75%;
+      margin-left: auto;
+    }
+  }
+
+  .slide-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .image-placeholder {
+    width: 100%;
+    height: 100%;
+    background-color: var(--color-gray);
+  }
+
+  .nav-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--color-primary);
+    font-family: "Space Mono", monospace;
+    font-size: 54px;
+    font-weight: 400;
+    cursor: pointer;
+    padding: 8px;
+    z-index: 1;
+  }
+
+  .nav-prev { left: 12px; }
+  .nav-next { right: 12px; }
+</style>
