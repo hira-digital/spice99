@@ -1,0 +1,113 @@
+---
+---
+
+<div id="cookie-banner" role="dialog" aria-label="Cookie consent" aria-live="polite">
+  <p>We use cookies to analyze traffic and improve our site.</p>
+  <div class="cookie-buttons">
+    <button id="cookie-decline" class="cookie-btn cookie-btn--secondary">Decline</button>
+    <button id="cookie-accept" class="cookie-btn primary-btn">Accept</button>
+  </div>
+</div>
+
+<style>
+  #cookie-banner {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 999;
+    background: #000;
+    border-top: 2px solid var(--color-primary);
+    padding: 1rem 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--color-light-gray);
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  #cookie-banner.is-visible {
+    display: flex;
+  }
+
+  #cookie-banner p {
+    margin: 0;
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .cookie-buttons {
+    display: flex;
+    gap: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .cookie-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    border: none;
+  }
+
+  .cookie-btn--secondary {
+    background: transparent;
+    color: var(--color-mid-gray);
+    text-decoration: underline;
+    padding: 0.4rem 0.5rem;
+  }
+
+  .cookie-btn--secondary:hover {
+    color: var(--color-light-gray);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'spice99_cookie_consent';
+
+    function updateConsent(granted) {
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          analytics_storage: granted ? 'granted' : 'denied',
+          ad_storage: granted ? 'granted' : 'denied'
+        });
+      }
+    }
+
+    function hideBanner() {
+      var banner = document.getElementById('cookie-banner');
+      if (banner) banner.classList.remove('is-visible');
+    }
+
+    function init() {
+      var stored = localStorage.getItem(STORAGE_KEY);
+      if (stored === 'accepted') {
+        updateConsent(true);
+        return;
+      }
+      if (stored === 'declined') {
+        return;
+      }
+      // No stored value — show banner
+      var banner = document.getElementById('cookie-banner');
+      if (banner) banner.classList.add('is-visible');
+    }
+
+    document.getElementById('cookie-accept').addEventListener('click', function () {
+      localStorage.setItem(STORAGE_KEY, 'accepted');
+      updateConsent(true);
+      hideBanner();
+    });
+
+    document.getElementById('cookie-decline').addEventListener('click', function () {
+      localStorage.setItem(STORAGE_KEY, 'declined');
+      hideBanner();
+    });
+
+    init();
+  })();
+</script>
