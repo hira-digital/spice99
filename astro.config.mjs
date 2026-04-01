@@ -21,5 +21,7 @@ export default defineConfig({
     '/events': '/club',
     '/events/previous': '/club/previous',
     '/events/[slug]': '/club/[slug]',
+    '/artist': '/artists',
+    '/artist/[slug]': '/artists/[slug]',
   },
 });
