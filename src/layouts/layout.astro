@@ -8,6 +8,7 @@ import Nav from '../components/Nav.astro'
 import Footer from '../components/Footer.astro'
 import SEO from '../components/SEO.astro'
 import Cart from '../components/Cart.astro'
+import CookieConsent from '../components/CookieConsent.astro'
 import thornecrown from '../assets/images/logos/thornecrown.png'
 
 const { title, description, yoastHead, hideCart } = Astro.props
@@ -40,6 +41,16 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       </>
     )}
     {yoastHead && <SEO yoastHead={yoastHead} />}
+    <!-- Google Tag Manager — Consent Mode v2 default (denied until user accepts) -->
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        analytics_storage: 'denied',
+        ad_storage: 'denied',
+        wait_for_update: 500
+      });
+    </script>
     <!-- Google Tag Manager -->
     <script is:inline>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -71,6 +82,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       <Footer />
     <Cart />
     </div>
+    <CookieConsent />
     <script>
       import { gsap } from "gsap";
       document.addEventListener("astro:page-load", () => {

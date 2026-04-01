@@ -1,0 +1,352 @@
+---
+---
+
+<div id="cookie-consent-root">
+<!-- Cookie Banner Card -->
+<div id="cookie-banner" role="dialog" aria-label="Cookie consent" aria-live="polite">
+  <p class="cookie-title">We use cookies</p>
+  <p class="cookie-desc">..for basic analytics to understand how people find us — nothing sketchy. You can pick what you're OK with below.</p>
+  <div class="cookie-buttons">
+    <button id="cookie-customize" class="cookie-btn cookie-btn--text">Customize</button>
+    <button id="cookie-decline" class="cookie-btn cookie-btn--text">Decline</button>
+    <button id="cookie-accept" class="cookie-btn cookie-btn--primary">Accept</button>
+  </div>
+</div>
+
+<!-- Cookie Modal -->
+<div id="cookie-modal" role="dialog" aria-modal="true" aria-label="Cookie preferences">
+  <div class="modal-panel">
+    <p class="modal-title">Cookie Preferences</p>
+
+    <div class="category-row">
+      <div class="category-info">
+        <span class="category-name">Necessary</span>
+        <span class="category-desc">Always required</span>
+      </div>
+      <label class="toggle toggle--disabled" aria-label="Necessary cookies (always on)">
+        <input type="checkbox" checked disabled>
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="category-row">
+      <div class="category-info">
+        <span class="category-name">Analytics</span>
+        <span class="category-desc">Google Analytics via GTM</span>
+      </div>
+      <label class="toggle" aria-label="Analytics cookies">
+        <input type="checkbox" id="toggle-analytics">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="category-row">
+      <div class="category-info">
+        <span class="category-name">Marketing</span>
+        <span class="category-desc">Google Ads via GTM</span>
+      </div>
+      <label class="toggle" aria-label="Marketing cookies">
+        <input type="checkbox" id="toggle-marketing">
+        <span class="toggle-track"></span>
+      </label>
+    </div>
+
+    <div class="modal-footer">
+      <button id="cookie-save" class="cookie-btn cookie-btn--primary">Save preferences</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<style>
+  /* ── Banner card ── */
+  #cookie-banner {
+    display: none;
+    position: fixed;
+    bottom: 1.5rem;
+    left: 1.5rem;
+    z-index: 999;
+    width: min(360px, calc(100vw - 3rem));
+    background: #000;
+    border: 2px solid var(--color-primary);
+    padding: 1.25rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--color-light-gray);
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  #cookie-banner.is-visible {
+    display: flex;
+  }
+
+  @media (max-width: 700px) {
+    #cookie-banner {
+      bottom: 4.5rem;
+    }
+  }
+
+  .cookie-title {
+    margin: 0;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .cookie-desc {
+    margin: 0;
+    color: var(--color-mid-gray);
+    line-height: 1.5;
+  }
+
+  .cookie-buttons {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .cookie-btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  .cookie-btn--text {
+    color: var(--color-mid-gray);
+    text-decoration: underline;
+    padding: 0;
+  }
+
+  .cookie-btn--text:hover {
+    color: var(--color-light-gray);
+  }
+
+  .cookie-btn--primary {
+    background: var(--color-primary);
+    color: #000;
+    font-weight: 700;
+    padding: 0.4rem 1rem;
+    text-decoration: none;
+  }
+
+  .cookie-btn--primary:hover {
+    background: #ff2a30;
+  }
+
+  /* ── Modal overlay ── */
+  #cookie-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  #cookie-modal.is-visible {
+    display: flex;
+  }
+
+  .modal-panel {
+    background: #000;
+    border: 2px solid var(--color-primary);
+    width: 100%;
+    max-width: 480px;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--color-light-gray);
+  }
+
+  .modal-title {
+    margin: 0;
+    padding: 1.25rem;
+    font-weight: 700;
+    font-size: 16px;
+    border-bottom: 1px solid #222;
+  }
+
+  /* ── Category rows ── */
+  .category-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #222;
+  }
+
+  .category-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .category-name {
+    font-weight: 700;
+  }
+
+  .category-desc {
+    color: var(--color-mid-gray);
+    font-size: 12px;
+  }
+
+  /* ── Toggle switch ── */
+  .toggle {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .toggle--disabled {
+    cursor: not-allowed;
+  }
+
+  .toggle input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .toggle-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    background: var(--color-mid-gray);
+    transition: background 0.2s;
+  }
+
+  .toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+
+  .toggle input:checked + .toggle-track {
+    background: var(--color-primary);
+  }
+
+  .toggle input:checked + .toggle-track::after {
+    transform: translateX(20px);
+  }
+
+  /* ── Modal footer ── */
+  .modal-footer {
+    padding: 1rem 1.25rem;
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    var STORAGE_KEY = 'spice99_cookie_consent';
+
+    function applyConsent(prefs) {
+      if (typeof gtag === 'function') {
+        gtag('consent', 'update', {
+          analytics_storage: prefs.analytics ? 'granted' : 'denied',
+          ad_storage: prefs.marketing ? 'granted' : 'denied'
+        });
+      }
+    }
+
+    function savePrefs(prefs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    }
+
+    function hideBanner() {
+      var el = document.getElementById('cookie-banner');
+      if (el) el.classList.remove('is-visible');
+    }
+
+    function hideModal() {
+      var el = document.getElementById('cookie-modal');
+      if (el) el.classList.remove('is-visible');
+    }
+
+    function showModal() {
+      var stored = localStorage.getItem(STORAGE_KEY);
+      var prefs = { analytics: true, marketing: true };
+      if (stored) {
+        try { prefs = JSON.parse(stored); } catch (e) {}
+      }
+      document.getElementById('toggle-analytics').checked = prefs.analytics !== false;
+      document.getElementById('toggle-marketing').checked = prefs.marketing !== false;
+      var el = document.getElementById('cookie-modal');
+      if (el) el.classList.add('is-visible');
+    }
+
+    function init() {
+      var stored = localStorage.getItem(STORAGE_KEY);
+
+      if (stored === 'accepted') {
+        var prefs = { analytics: true, marketing: true };
+        savePrefs(prefs);
+        applyConsent(prefs);
+        return;
+      }
+      if (stored === 'declined') {
+        savePrefs({ analytics: false, marketing: false });
+        return;
+      }
+      if (stored) {
+        try {
+          var prefs = JSON.parse(stored);
+          applyConsent(prefs);
+          return;
+        } catch (e) {}
+      }
+
+      var banner = document.getElementById('cookie-banner');
+      if (banner) banner.classList.add('is-visible');
+    }
+
+    function attachListeners() {
+      var accept = document.getElementById('cookie-accept');
+      var decline = document.getElementById('cookie-decline');
+      var customize = document.getElementById('cookie-customize');
+      var save = document.getElementById('cookie-save');
+      var modal = document.getElementById('cookie-modal');
+
+      if (accept) accept.addEventListener('click', function () {
+        var prefs = { analytics: true, marketing: true };
+        savePrefs(prefs); applyConsent(prefs); hideBanner();
+      });
+      if (decline) decline.addEventListener('click', function () {
+        var prefs = { analytics: false, marketing: false };
+        savePrefs(prefs); applyConsent(prefs); hideBanner();
+      });
+      if (customize) customize.addEventListener('click', showModal);
+      if (save) save.addEventListener('click', function () {
+        var prefs = {
+          analytics: document.getElementById('toggle-analytics').checked,
+          marketing: document.getElementById('toggle-marketing').checked
+        };
+        savePrefs(prefs); applyConsent(prefs); hideModal(); hideBanner();
+      });
+      if (modal) modal.addEventListener('click', function (e) {
+        if (e.target === this) hideModal();
+      });
+    }
+
+    document.addEventListener('astro:page-load', function () {
+      attachListeners();
+      init();
+    });
+  })();
+</script>
