@@ -82,7 +82,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site)
       <Footer />
     <Cart />
     </div>
-    <CookieConsent transition:persist="cookie-consent" />
+    <CookieConsent />
     <script>
       import { gsap } from "gsap";
       document.addEventListener("astro:page-load", () => {
