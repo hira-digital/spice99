@@ -125,9 +125,10 @@ try {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault()
-    const data = new FormData(form)
+    const params = new URLSearchParams()
+    new FormData(form).forEach((value, key) => params.append(key, value as string))
     try {
-      await fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' })
+      await fetch(form.action, { method: 'POST', body: params, mode: 'no-cors' })
     } catch {}
     form.style.display = 'none'
     if (success) success.style.display = 'block'
