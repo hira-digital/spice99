@@ -140,6 +140,7 @@ body {
   display: inline-block;
   border: none;
   box-sizing: border-box;
+  cursor: pointer;
 }
 
 .primary-btn:hover {
