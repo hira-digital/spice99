@@ -1,11 +1,12 @@
 ---
+import { wpFetch } from '../../lib/wp';
 import Layout from '../../layouts/layout.astro'
 
 export async function getStaticPaths() {
   let allArtists: any[] = [];
 
   try {
-    const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
+    const res = await wpFetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
     if (res.ok) {
       const data = await res.json();
       if (data.length > 0) {

@@ -1,15 +1,16 @@
 ---
+import { wpFetch } from '../../lib/wp';
 import Layout from '../../layouts/layout.astro'
 let artists: any[] = [];
 let yoastHead: string | null = null;
 
 try {
-  const pageRes = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=artist`);
+  const pageRes = await wpFetch(`${import.meta.env.WP_API_URL}/pages?slug=artist`);
   if (pageRes.ok) { const [p] = await pageRes.json(); yoastHead = p?.yoast_head ?? null; }
 } catch {}
 
 try {
-  const res = await fetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
+  const res = await wpFetch(`${import.meta.env.WP_API_URL}/artists?acf_format=standard&per_page=100`);
   if (res.ok) {
     const data = await res.json();
     if (data.length > 0) {
