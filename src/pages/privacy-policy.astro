@@ -1,7 +1,8 @@
 ---
+import { wpFetch } from '../lib/wp';
 import Layout from '../layouts/layout.astro'
 
-const res = await fetch(`${import.meta.env.WP_API_URL}/pages?slug=privacy-policy`);
+const res = await wpFetch(`${import.meta.env.WP_API_URL}/pages?slug=privacy-policy`);
 const data = await res.json();
 const page = data[0];
 ---
