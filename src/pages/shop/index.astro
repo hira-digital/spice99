@@ -4,7 +4,6 @@ import { shopifyFetch, ALL_PRODUCTS_QUERY } from '../../lib/shopify'
 
 const { data } = await shopifyFetch(ALL_PRODUCTS_QUERY);
 const products = (data?.products?.edges ?? [])
-  .filter(({ node }: any) => (node.tags ?? []).includes('s99'))
   .map(({ node }: any) => ({
     id: node.id,
     title: node.title,

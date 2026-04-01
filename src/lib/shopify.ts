@@ -16,7 +16,7 @@ export async function shopifyFetch(query: string, variables: Record<string, any>
 
 export const ALL_PRODUCTS_QUERY = `
   query @inContext(country: SE) {
-    products(first: 50) {
+    products(first: 50, query: "tag:s99") {
       edges {
         node {
           id
