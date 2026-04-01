@@ -103,10 +103,10 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
               <li class="release-item">
                 <div class="release-row-wrap upcoming-wrap">
                   <button class="upcoming-release-row" data-id={release.id} aria-expanded="false">
-                    <a href={`/artist/${artistSlug}`} class="upcoming-release-artist" onclick="event.stopPropagation()">({release.artist})</a>
+                    <a href={`/artists/${artistSlug}`} class="upcoming-release-artist" onclick="event.stopPropagation()">({release.artist})</a>
                     <span class="upcoming-release-catalog">({release.catalog})</span>
                   </button>
-                  <a href={`/artist/${artistSlug}`} class="upcoming-release-thumb" aria-label={`View ${release.artist}`}>
+                  <a href={`/artists/${artistSlug}`} class="upcoming-release-thumb" aria-label={`View ${release.artist}`}>
                     {release.images?.length
                       ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
                       : <div class="thumb-placeholder"></div>
@@ -172,10 +172,10 @@ const sortedYears = Object.keys(releasesByYear).sort((a, b) => Number(b) - Numbe
               <li class="release-item">
                 <div class="release-row-wrap">
                   <button class="release-row" data-id={release.id} aria-expanded="false">
-                    <a href={`/artist/${artistSlug}`} class="release-artist" onclick="event.stopPropagation()">({release.artist})</a>
+                    <a href={`/artists/${artistSlug}`} class="release-artist" onclick="event.stopPropagation()">({release.artist})</a>
                     <span class="release-catalog">({release.catalog})</span>
                   </button>
-                  <a href={`/artist/${artistSlug}`} class="release-thumb" aria-label={`View ${release.artist}`}>
+                  <a href={`/artists/${artistSlug}`} class="release-thumb" aria-label={`View ${release.artist}`}>
                     {release.images?.length
                       ? <img src={release.images[0]} alt={release.artist} width="64" height="64" loading="lazy" />
                       : <div class="thumb-placeholder"></div>

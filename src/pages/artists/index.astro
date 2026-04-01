@@ -33,7 +33,7 @@ try {
     <ul class="artist-grid">
       {artists.map((artist, i) => (
         <li class="artist-card">
-          <a href={`/artist/${artist.id}`} class="card-link" data-astro-reload>
+          <a href={`/artists/${artist.id}`} class="card-link" data-astro-reload>
             <div class="card-photo">
               {artist.photos?.[0]
                 ? <img src={artist.photos[0]} alt={artist.name} width="600" height="800" loading={i === 0 ? 'eager' : 'lazy'} />

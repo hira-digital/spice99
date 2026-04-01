@@ -73,7 +73,7 @@ const isUpcoming = release.date > today;
       <li class="release-item">
         <div class={isUpcoming ? "release-row upcoming" : "release-row active"}>
           {(release as any).artistSlug
-            ? <a href={`/artist/${(release as any).artistSlug}`} class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</a>
+            ? <a href={`/artists/${(release as any).artistSlug}`} class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</a>
             : <span class={isUpcoming ? "release-artist upcoming-artist" : "release-artist"}>({release.artist})</span>
           }
           <span class={isUpcoming ? "release-catalog upcoming-catalog" : "release-catalog"}>({release.catalog})</span>
