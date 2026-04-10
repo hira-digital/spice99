@@ -148,6 +148,7 @@ const eventsByDate = Object.entries(grouped)
   .event-image {
     grid-column: 1 / -1;
     grid-row: 1;
+    padding: 15px;
   }
 
   .event-time {
@@ -269,22 +270,11 @@ const eventsByDate = Object.entries(grouped)
     height: 38px;
   }
 
-  /* Bild — full bredd på mobil */
+  /* Bild — full bredd av cellen (med padding), höjd auto */
   .event-image img {
     width: 100%;
+    height: auto;
     display: block;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    padding: 15px;
-  }
-
-  /* Desktop: fast 400×300 */
-  @media (min-width: 700px) {
-    .event-image img {
-      width: 400px;
-      height: 300px;
-      aspect-ratio: 4 / 3;
-    }
   }
 
   .image-placeholder {
@@ -296,8 +286,7 @@ const eventsByDate = Object.entries(grouped)
   @media (min-width: 700px) {
     .image-placeholder {
       width: 400px;
-      height: 300px;
-      aspect-ratio: unset;
+      aspect-ratio: 4 / 3;
     }
   }
 
