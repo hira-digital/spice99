@@ -75,6 +75,12 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
   <main class="main">
     <h1 class="sr-only">Club</h1>
 
+    {eventsByDate.length === 0 && (
+      <section class="empty-state">
+        <p>New events coming soon — follow us on <a href="https://www.instagram.com/spice99_4ever/" target="_blank" rel="noopener noreferrer">Instagram</a> for updates.</p>
+      </section>
+    )}
+
     {eventsByDate.map((group) => (
       <section class="date-group">
 
@@ -309,6 +315,25 @@ const eventsByDate = Object.entries(grouped).map(([date, events]: [string, any])
       width: 300px;
       aspect-ratio: 4 / 5;
     }
+  }
+
+  /* Tom-läge när inga kommande events finns */
+  .empty-state {
+    text-align: center;
+    padding: clamp(40px, 10vw, 120px) 20px;
+  }
+
+  .empty-state p {
+    font-family: "Space Mono", monospace;
+    font-size: clamp(16px, 2vw, 20px);
+    color: var(--color-text);
+    margin: 0;
+    letter-spacing: 0.02em;
+  }
+
+  .empty-state a {
+    color: var(--color-primary);
+    text-decoration: underline;
   }
 
   /* Länk till tidigare events */
