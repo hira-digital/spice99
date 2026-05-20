@@ -5,11 +5,23 @@ interface Props {
 
 const { yoastHead } = Astro.props;
 
-// Ersätt CMS-URL med frontend-URL så att canonical, og:url och schema.org
-// pekar på spice99.world istället för cms.spice99.world
 const wpBase = (import.meta.env.WP_API_URL ?? '').split('/wp-json')[0].replace(/\/$/, '');
 const siteBase = (Astro.site?.origin ?? '').replace(/\/$/, '');
-const fixedHead = wpBase && siteBase ? yoastHead.replaceAll(wpBase, siteBase) : yoastHead;
+
+let fixedHead = yoastHead;
+if (wpBase && siteBase) {
+  fixedHead = fixedHead.replaceAll(wpBase, siteBase);
+  // JSON-LD escapes / as \/ — replace those too
+  const wpEscaped = wpBase.replaceAll('/', '\\/');
+  const siteEscaped = siteBase.replaceAll('/', '\\/');
+  fixedHead = fixedHead.replaceAll(wpEscaped, siteEscaped);
+}
+
+// Yoast on the CMS may output noindex — override to index for the public frontend
+fixedHead = fixedHead.replace(
+  /(<meta\s+name="robots"\s+content=")noindex,?\s*/i,
+  '$1index, '
+);
 ---
 
 {fixedHead && <Fragment set:html={fixedHead} />}
