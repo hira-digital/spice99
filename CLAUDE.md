@@ -2,7 +2,7 @@
 
 ## Om projektet
 Webbplats för Spice Recordings, ett skivbolag och klubb i Stockholm.
-Adress: Götgatan 99, 116 62 Stockholm
+Adress: Järngravskajen 6, 116 45 Stockholm
 Kontakt: spice99@gmail.com
 Öppettider klubb: 21:00–03:00
 
@@ -50,14 +50,14 @@ Estetik: underground/klubb, mörk och råare känsla.
 7. **Artist/[slug] (/artist/[slug])** — Artistsida: foto (bildspel), namn, riktigt namn, biografi, diskografi, Artist webpage/Wiki/Buy Digital/Merch-länkar, sociala medier.
 
 ## Navigation
-- Röd ticker-rad längst upp: "Spice99 Götgatan 99 21:00-03:00 /" som scrollar i loop
+- Röd ticker-rad längst upp: "Spice99 Järngravskajen 6 21:00-03:00 /" som scrollar i loop
 - Horisontell meny: START LABEL EVENTS SHOP ARTIST
 - Aktiv sida är markerad/understruken i menyn
 - Mobilmeny: egen lösning (ej Bootstrap)
 
 ## Footer
 - Vänster: S99-logotyp
-- Mitten: SPICE RECORDINGS + spice99@gmail.com + Götgatan 99, 116 62
+- Mitten: SPICE RECORDINGS + spice99@gmail.com + Järngravskajen 6, 116 45
 - Höger: All rights reserved
 - Bakgrundsfärg: #f0efef
 - Typsnitt: Space Mono Regular 14pt
