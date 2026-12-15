@@ -4,7 +4,7 @@ import { shopifyFetch, ALL_PRODUCTS_QUERY, PRODUCT_QUERY } from '../../lib/shopi
 
 export async function getStaticPaths() {
   const { data } = await shopifyFetch(ALL_PRODUCTS_QUERY);
-  const products = data?.products?.edges ?? [];
+  const products = data?.collection?.products?.edges ?? [];
   return products.map(({ node }: any) => ({
     params: { handle: node.handle },
   }));
