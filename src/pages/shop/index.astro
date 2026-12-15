@@ -3,7 +3,7 @@ import Layout from '../../layouts/layout.astro'
 import { shopifyFetch, ALL_PRODUCTS_QUERY } from '../../lib/shopify'
 
 const { data } = await shopifyFetch(ALL_PRODUCTS_QUERY);
-const products = (data?.products?.edges ?? [])
+const products = (data?.collection?.products?.edges ?? [])
   .map(({ node }: any) => ({
     id: node.id,
     title: node.title,

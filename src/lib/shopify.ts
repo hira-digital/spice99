@@ -14,9 +14,11 @@ export async function shopifyFetch(query: string, variables: Record<string, any>
   return res.json();
 }
 
+// Samlingen "Spice 99 Recordings" i Shopify (alla med taggen s99), i den ordning Hanna sorterat den manuellt.
 export const ALL_PRODUCTS_QUERY = `
   query @inContext(country: SE) {
-    products(first: 50, query: "tag:s99") {
+    collection(handle: "spice-99-recordings") {
+    products(first: 50, sortKey: COLLECTION_DEFAULT) {
       edges {
         node {
           id
@@ -37,6 +39,7 @@ export const ALL_PRODUCTS_QUERY = `
           }
         }
       }
+    }
     }
   }
 `;
