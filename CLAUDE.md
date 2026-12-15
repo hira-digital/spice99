@@ -4,7 +4,7 @@
 Webbplats för Spice Recordings, ett skivbolag och klubb i Stockholm.
 Adress: Järngravskajen 6, 116 45 Stockholm
 Kontakt: spice99@gmail.com
-Öppettider klubb: 21:00–03:00
+Öppettider klubb: ons–lör 20:00–03:00
 
 ## Stack
 - Astro 5 (statisk site generator)
@@ -50,7 +50,7 @@ Estetik: underground/klubb, mörk och råare känsla.
 7. **Artist/[slug] (/artist/[slug])** — Artistsida: foto (bildspel), namn, riktigt namn, biografi, diskografi, Artist webpage/Wiki/Buy Digital/Merch-länkar, sociala medier.
 
 ## Navigation
-- Röd ticker-rad längst upp: "Spice99 Järngravskajen 6 21:00-03:00 /" som scrollar i loop
+- Röd ticker-rad längst upp: "Spice 99 — Järngravskajen 6 / Wed 20–03 / Thur 20–03 / Fri 20–03 / Sat 20–03 /" som scrollar i loop
 - Horisontell meny: START LABEL EVENTS SHOP ARTIST
 - Aktiv sida är markerad/understruken i menyn
 - Mobilmeny: egen lösning (ej Bootstrap)
