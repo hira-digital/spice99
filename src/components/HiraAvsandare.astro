@@ -1,0 +1,21 @@
+---
+// Avsändaren, för den som inspekterar sidan: överst i Elements och i konsolen. Osynlig för vanliga besökare.
+const avsandare = `<!--
+
+██   ██ ██ ██████   █████
+██   ██ ██ ██   ██ ██   ██
+███████ ██ ██████  ███████
+██   ██ ██ ██   ██ ██   ██
+██   ██ ██ ██   ██ ██   ██
+
+Made by Hira · https://hira.se
+
+-->`;
+---
+<Fragment set:html={avsandare} />
+<script is:inline>
+  // Kommentaren ovan, också i konsolen. Ingen färg: följer konsolens ljusa eller mörka tema.
+  for (const n of document.documentElement.childNodes) {
+    if (n.nodeType === Node.COMMENT_NODE) { console.log('%c' + n.textContent.trim(), 'font:700 12px/1.1 monospace'); break; }
+  }
+</script>
